@@ -101,17 +101,70 @@ interface FlipTransition {
   toIndex: number;
 }
 
+class ServicesMagazineBoundary extends React.Component<
+  { children: React.ReactNode; resetKey: string },
+  { hasError: boolean }
+> {
+  constructor(props: { children: React.ReactNode; resetKey: string }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError(): { hasError: boolean } {
+    return { hasError: true };
+  }
+
+  componentDidUpdate(prevProps: { resetKey: string }) {
+    if (this.state.hasError && prevProps.resetKey !== this.props.resetKey) {
+      this.setState({ hasError: false });
+    }
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="cw-zine-book-wrap">
+          <div className="cw-zine-book">
+            <div className="cw-zine-page-surface cw-zine-page-surface--closing-right">
+              <div className="cw-zine-closing-right">
+                <span className="cw-zine-closing-right__eyebrow cw-mono">
+                  SERVICES / WHAT I BRING TO THE TABLE
+                </span>
+                <h2 className="cw-zine-closing-right__title">
+                  GOT AN IDEA?
+                  <span>Let&apos;s make it real.</span>
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => this.setState({ hasError: false })}
+                  className="cw-zine-closing-right__btn"
+                >
+                  <span>RELOAD MAGAZINE</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 const renderLeftPage = (
   spreadIndex: number,
   onJumpToSpread: (target: number) => void
 ) => {
-  if (spreadIndex < SERVICE_PILLARS.length) {
+  if (spreadIndex >= 0 && spreadIndex < SERVICE_PILLARS.length) {
     const service = SERVICE_PILLARS[spreadIndex];
     return (
-      <div className="cw-zine-page-surface cw-zine-page-surface--left">
+      <div
+        key={`left-pillar-${service.id}`}
+        className="cw-zine-page-surface cw-zine-page-surface--left"
+      >
         <div className="cw-zine-folio cw-mono">
           <span>CECILIA&apos;S WORLD · ARCHIVE</span>
-          <span>P. {String(spreadIndex * 2 + 1).padStart(2, '0')}</span>
+          <span>{`P. ${String(spreadIndex * 2 + 1).padStart(2, '0')}`}</span>
         </div>
 
         <div className="cw-zine-visual-stage">
@@ -135,7 +188,7 @@ const renderLeftPage = (
 
         <div className="cw-zine-left-caption cw-mono">
           <span>{service.archiveCaption}</span>
-          <span>NO. {service.id}</span>
+          <span>{`NO. ${service.id}`}</span>
         </div>
       </div>
     );
@@ -143,7 +196,7 @@ const renderLeftPage = (
 
   // Spread 05 Left: Editorial Archive Index
   return (
-    <div className="cw-zine-page-surface">
+    <div key="left-closing" className="cw-zine-page-surface">
       <div className="cw-zine-folio cw-mono">
         <span>SERVICES / WHAT I BRING TO THE TABLE</span>
         <span>P. 09</span>
@@ -182,19 +235,19 @@ const renderRightPage = (
   spreadIndex: number,
   onNavigate: (path: string) => void
 ) => {
-  if (spreadIndex < SERVICE_PILLARS.length) {
+  if (spreadIndex >= 0 && spreadIndex < SERVICE_PILLARS.length) {
     const service = SERVICE_PILLARS[spreadIndex];
     return (
-      <div className="cw-zine-page-surface">
+      <div key={`right-pillar-${service.id}`} className="cw-zine-page-surface">
         <div className="cw-zine-folio cw-mono">
           <span>{service.shortLabel}</span>
-          <span>P. {String(spreadIndex * 2 + 2).padStart(2, '0')}</span>
+          <span>{`P. ${String(spreadIndex * 2 + 2).padStart(2, '0')}`}</span>
         </div>
 
         <div className="cw-zine-editorial">
           <div className="cw-zine-editorial__content">
             <span className="cw-zine-editorial__kicker cw-mono">
-              ISSUE 02 · PILLAR {service.id}
+              {`ISSUE 02 · PILLAR ${service.id}`}
             </span>
             <h2 className="cw-zine-editorial__title">{service.title}</h2>
             <p className="cw-zine-editorial__tagline">{service.tagline}</p>
@@ -210,7 +263,7 @@ const renderRightPage = (
 
           <div className="cw-zine-editorial__footer">
             <span className="cw-zine-editorial__note cw-mono">
-              TURN PAGE FOR {spreadIndex < SERVICE_PILLARS.length - 1 ? `0${spreadIndex + 2}` : 'CONTACT'} →
+              {`TURN PAGE FOR ${spreadIndex < SERVICE_PILLARS.length - 1 ? `0${spreadIndex + 2}` : 'CONTACT'} →`}
             </span>
           </div>
         </div>
@@ -220,7 +273,10 @@ const renderRightPage = (
 
   // Spread 05 Right: Closing Contact Spread
   return (
-    <div className="cw-zine-page-surface cw-zine-page-surface--closing-right">
+    <div
+      key="right-closing"
+      className="cw-zine-page-surface cw-zine-page-surface--closing-right"
+    >
       <div className="cw-zine-folio cw-mono">
         <span>BACK ISSUE · COLLABORATION</span>
         <span>P. 10</span>
@@ -264,6 +320,11 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate }) => {
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 860px)');
     const handleChange = () => {
+      if (flipTimerRef.current) {
+        window.clearTimeout(flipTimerRef.current);
+        flipTimerRef.current = null;
+      }
+      setFlip(null);
       setIsMobileSingle(mq.matches);
     };
     handleChange();
@@ -280,7 +341,9 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate }) => {
   }, []);
 
   const currentMaxIndex = isMobileSingle ? TOTAL_SINGLE_PAGES - 1 : TOTAL_SPREADS - 1;
-  const activeIndex = isMobileSingle ? singlePageIndex : spreadIndex;
+  const safeSpreadIndex = Math.max(0, Math.min(TOTAL_SPREADS - 1, spreadIndex));
+  const safeSinglePageIndex = Math.max(0, Math.min(TOTAL_SINGLE_PAGES - 1, singlePageIndex));
+  const activeIndex = isMobileSingle ? safeSinglePageIndex : safeSpreadIndex;
 
   const triggerTurn = useCallback(
     (targetIndex: number) => {
@@ -372,27 +435,28 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate }) => {
       ? flip.direction === 'forward'
         ? flip.fromIndex
         : flip.toIndex
-      : spreadIndex;
+      : safeSpreadIndex;
 
   const desktopRightSpread =
     flip && !isMobileSingle
       ? flip.direction === 'forward'
         ? flip.toIndex
         : flip.fromIndex
-      : spreadIndex;
+      : safeSpreadIndex;
 
   // Mobile single-page rendering helper
   const renderSinglePageContent = (pageIdx: number) => {
-    const spIdx = Math.floor(pageIdx / 2);
-    const isRightHalf = pageIdx % 2 === 1;
+    const boundedPageIdx = Math.max(0, Math.min(TOTAL_SINGLE_PAGES - 1, pageIdx));
+    const spIdx = Math.floor(boundedPageIdx / 2);
+    const isRightHalf = boundedPageIdx % 2 === 1;
     return isRightHalf
       ? renderRightPage(spIdx, onNavigate)
       : renderLeftPage(spIdx, jumpToSpread);
   };
 
   const currentChapterLabel =
-    spreadIndex < SERVICE_PILLARS.length
-      ? SERVICE_PILLARS[spreadIndex].title
+    safeSpreadIndex < SERVICE_PILLARS.length
+      ? SERVICE_PILLARS[safeSpreadIndex].title
       : "CONTACT / LET'S TALK";
 
   return (
@@ -436,180 +500,188 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate }) => {
             </button>
           </div>
 
-          <div
-            className="cw-zine-book-wrap"
-            onTouchStart={handleTouchStart}
-            onTouchEnd={handleTouchEnd}
-          >
-          <article
-            className="cw-zine-book"
-            aria-roledescription="interactive flipbook magazine"
-            aria-label={currentChapterLabel}
-          >
-            <div className="cw-zine-spine" aria-hidden="true" />
+          <ServicesMagazineBoundary resetKey={`${isMobileSingle}-${activeIndex}`}>
+            <div
+              className="cw-zine-book-wrap"
+              onTouchStart={handleTouchStart}
+              onTouchEnd={handleTouchEnd}
+            >
+              <article
+                className="cw-zine-book"
+                aria-roledescription="interactive flipbook magazine"
+                aria-label={currentChapterLabel}
+              >
+                <div className="cw-zine-spine" aria-hidden="true" />
 
-            {!isMobileSingle ? (
-              <>
-                <div className="cw-zine-half cw-zine-half--left">
-                  {renderLeftPage(desktopLeftSpread, jumpToSpread)}
-                </div>
-
-                <div className="cw-zine-half cw-zine-half--right">
-                  {renderRightPage(desktopRightSpread, onNavigate)}
-                </div>
-
-                {/* Desktop 3D Turning Leaf & Cast Shadow */}
-                {flip && (
+                {!isMobileSingle ? (
                   <>
-                    <div
-                      className={`cw-zine-cast-shadow cw-zine-cast-shadow--${flip.direction}`}
-                      aria-hidden="true"
-                    />
-                    <div
-                      className={`cw-zine-leaf cw-zine-leaf--${flip.direction}`}
-                      aria-hidden="true"
-                    >
-                      <div className="cw-zine-leaf__face cw-zine-leaf__face--front">
-                        {renderRightPage(
-                          flip.direction === 'forward' ? flip.fromIndex : flip.toIndex,
-                          onNavigate
-                        )}
-                      </div>
-                      <div className="cw-zine-leaf__face cw-zine-leaf__face--back">
-                        {renderLeftPage(
-                          flip.direction === 'forward' ? flip.toIndex : flip.fromIndex,
-                          jumpToSpread
-                        )}
-                      </div>
+                    <div className="cw-zine-half cw-zine-half--left">
+                      {renderLeftPage(desktopLeftSpread, jumpToSpread)}
                     </div>
-                  </>
-                )}
-              </>
-            ) : (
-              <>
-                {/* Mobile Single-Page Surface */}
-                <div className="cw-zine-half cw-zine-half--single">
-                  {renderSinglePageContent(
-                    flip
-                      ? flip.direction === 'forward'
-                        ? flip.toIndex
-                        : flip.fromIndex
-                      : singlePageIndex
-                  )}
-                </div>
 
-                {flip && (
-                  <div
-                    className={`cw-zine-leaf cw-zine-leaf--single cw-zine-leaf--${flip.direction}`}
-                    aria-hidden="true"
-                  >
-                    <div className="cw-zine-leaf__face cw-zine-leaf__face--front">
+                    <div className="cw-zine-half cw-zine-half--right">
+                      {renderRightPage(desktopRightSpread, onNavigate)}
+                    </div>
+
+                    {/* Desktop 3D Turning Leaf & Cast Shadow */}
+                    {flip && (
+                      <>
+                        <div
+                          key="cast-shadow"
+                          className={`cw-zine-cast-shadow cw-zine-cast-shadow--${flip.direction}`}
+                          aria-hidden="true"
+                        />
+                        <div
+                          key="turning-leaf"
+                          className={`cw-zine-leaf cw-zine-leaf--${flip.direction}`}
+                          aria-hidden="true"
+                        >
+                          <div className="cw-zine-leaf__face cw-zine-leaf__face--front">
+                            {renderRightPage(
+                              flip.direction === 'forward' ? flip.fromIndex : flip.toIndex,
+                              onNavigate
+                            )}
+                          </div>
+                          <div className="cw-zine-leaf__face cw-zine-leaf__face--back">
+                            {renderLeftPage(
+                              flip.direction === 'forward' ? flip.toIndex : flip.fromIndex,
+                              jumpToSpread
+                            )}
+                          </div>
+                        </div>
+                      </>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    {/* Mobile Single-Page Surface */}
+                    <div className="cw-zine-half cw-zine-half--single">
                       {renderSinglePageContent(
-                        flip.direction === 'forward' ? flip.fromIndex : flip.toIndex
+                        flip
+                          ? flip.direction === 'forward'
+                            ? flip.toIndex
+                            : flip.fromIndex
+                          : safeSinglePageIndex
                       )}
                     </div>
-                  </div>
+
+                    {flip && (
+                      <div
+                        key="mobile-turning-leaf"
+                        className={`cw-zine-leaf cw-zine-leaf--single cw-zine-leaf--${flip.direction}`}
+                        aria-hidden="true"
+                      >
+                        <div className="cw-zine-leaf__face cw-zine-leaf__face--front">
+                          {renderSinglePageContent(
+                            flip.direction === 'forward' ? flip.fromIndex : flip.toIndex
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </>
                 )}
-              </>
-            )}
 
-            {/* Direct Edge Click Triggers */}
-            {activeIndex > 0 && (
-              <button
-                type="button"
-                onClick={goPrev}
-                className="cw-zine-edge-trigger cw-zine-edge-trigger--prev"
-                aria-label="Previous page"
-              >
-                <ChevronLeft className="w-6 h-6" aria-hidden="true" />
-              </button>
-            )}
+                {/* Direct Edge Click Triggers */}
+                {activeIndex > 0 ? (
+                  <button
+                    key="edge-prev"
+                    type="button"
+                    onClick={goPrev}
+                    className="cw-zine-edge-trigger cw-zine-edge-trigger--prev"
+                    aria-label="Previous page"
+                  >
+                    <ChevronLeft className="w-6 h-6" aria-hidden="true" />
+                  </button>
+                ) : null}
 
-            {activeIndex < currentMaxIndex && (
-              <>
-                <button
-                  type="button"
-                  onClick={goNext}
-                  className="cw-zine-edge-trigger cw-zine-edge-trigger--next"
-                  aria-label="Next page"
-                >
-                  <ChevronRight className="w-6 h-6" aria-hidden="true" />
-                </button>
-                <div className="cw-zine-corner-cue" aria-hidden="true" />
-              </>
-            )}
-          </article>
-        </div>
+                {activeIndex < currentMaxIndex ? (
+                  <button
+                    key="edge-next"
+                    type="button"
+                    onClick={goNext}
+                    className="cw-zine-edge-trigger cw-zine-edge-trigger--next"
+                    aria-label="Next page"
+                  >
+                    <ChevronRight className="w-6 h-6" aria-hidden="true" />
+                  </button>
+                ) : null}
 
-        {/* Bottom Spread Navigation & Chapter Indicator */}
-        <nav className="cw-zine-controls" aria-label="Magazine page navigation">
-          <button
-            type="button"
-            onClick={goPrev}
-            disabled={activeIndex <= 0 || Boolean(flip)}
-            className="cw-zine-nav-btn"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>PREVIOUS PAGE</span>
-          </button>
+                {activeIndex < currentMaxIndex ? (
+                  <div key="corner-cue" className="cw-zine-corner-cue" aria-hidden="true" />
+                ) : null}
+              </article>
+            </div>
+          </ServicesMagazineBoundary>
 
-          <div className="cw-zine-chapters" role="tablist" aria-label="Service chapters">
-            {SERVICE_PILLARS.map((pillar, idx) => {
-              const isCurrent = isMobileSingle
-                ? Math.floor(singlePageIndex / 2) === idx
-                : spreadIndex === idx;
-              return (
-                <button
-                  key={pillar.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isCurrent}
-                  onClick={() => jumpToSpread(idx)}
-                  className={`cw-zine-chapter-btn${
-                    isCurrent ? ' cw-zine-chapter-btn--active' : ''
-                  }`}
-                >
-                  {pillar.id}
-                </button>
-              );
-            })}
+          {/* Bottom Spread Navigation & Chapter Indicator */}
+          <nav className="cw-zine-controls" aria-label="Magazine page navigation">
             <button
               type="button"
-              role="tab"
-              aria-selected={
-                isMobileSingle
-                  ? Math.floor(singlePageIndex / 2) === SERVICE_PILLARS.length
-                  : spreadIndex === SERVICE_PILLARS.length
-              }
-              onClick={() => jumpToSpread(SERVICE_PILLARS.length)}
-              className={`cw-zine-chapter-btn${
-                (isMobileSingle
-                  ? Math.floor(singlePageIndex / 2) === SERVICE_PILLARS.length
-                  : spreadIndex === SERVICE_PILLARS.length)
-                  ? ' cw-zine-chapter-btn--active'
-                  : ''
-              }`}
+              onClick={goPrev}
+              disabled={activeIndex <= 0 || Boolean(flip)}
+              className="cw-zine-nav-btn"
             >
-              CONTACT
+              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>PREVIOUS PAGE</span>
             </button>
-          </div>
 
-          <button
-            type="button"
-            onClick={goNext}
-            disabled={activeIndex >= currentMaxIndex || Boolean(flip)}
-            className="cw-zine-nav-btn"
-          >
-            <span>NEXT PAGE</span>
-            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-          </button>
-        </nav>
+            <div className="cw-zine-chapters" role="tablist" aria-label="Service chapters">
+              {SERVICE_PILLARS.map((pillar, idx) => {
+                const isCurrent = isMobileSingle
+                  ? Math.floor(safeSinglePageIndex / 2) === idx
+                  : safeSpreadIndex === idx;
+                return (
+                  <button
+                    key={pillar.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isCurrent}
+                    onClick={() => jumpToSpread(idx)}
+                    className={`cw-zine-chapter-btn${
+                      isCurrent ? ' cw-zine-chapter-btn--active' : ''
+                    }`}
+                  >
+                    {pillar.id}
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                role="tab"
+                aria-selected={
+                  isMobileSingle
+                    ? Math.floor(safeSinglePageIndex / 2) === SERVICE_PILLARS.length
+                    : safeSpreadIndex === SERVICE_PILLARS.length
+                }
+                onClick={() => jumpToSpread(SERVICE_PILLARS.length)}
+                className={`cw-zine-chapter-btn${
+                  (isMobileSingle
+                    ? Math.floor(safeSinglePageIndex / 2) === SERVICE_PILLARS.length
+                    : safeSpreadIndex === SERVICE_PILLARS.length)
+                    ? ' cw-zine-chapter-btn--active'
+                    : ''
+                }`}
+              >
+                CONTACT
+              </button>
+            </div>
 
-        <p className="cw-zine-hint cw-mono">
-          {isMobileSingle
-            ? `PAGE ${String(activeIndex + 1).padStart(2, '0')} / ${String(TOTAL_SINGLE_PAGES).padStart(2, '0')} · SWIPE OR TAP TO FLIP`
-            : `SPREAD ${String(spreadIndex + 1).padStart(2, '0')} / ${String(TOTAL_SPREADS).padStart(2, '0')} · CLICK PAGE EDGES OR USE ← → KEYS`}
-        </p>
+            <button
+              type="button"
+              onClick={goNext}
+              disabled={activeIndex >= currentMaxIndex || Boolean(flip)}
+              className="cw-zine-nav-btn"
+            >
+              <span>NEXT PAGE</span>
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          </nav>
+
+          <p className="cw-zine-hint cw-mono">
+            {isMobileSingle
+              ? `PAGE ${String(activeIndex + 1).padStart(2, '0')} / ${String(TOTAL_SINGLE_PAGES).padStart(2, '0')} · SWIPE OR TAP TO FLIP`
+              : `SPREAD ${String(safeSpreadIndex + 1).padStart(2, '0')} / ${String(TOTAL_SPREADS).padStart(2, '0')} · CLICK PAGE EDGES OR USE ← → KEYS`}
+          </p>
         </div>
       </div>
     </section>
