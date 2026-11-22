@@ -17,6 +17,7 @@ import {
   WORK_DETAIL_SECTIONS,
   WORK_SKELETON_PROJECTS,
   type BeautyPersonalStyleCollection,
+  type BrandStrategyCaseStudy,
   type ImageCollabCase,
   type LocalDiscoveryCategorySlug,
   type LocalDiscoveryCollection,
@@ -1632,21 +1633,17 @@ interface BeautyPersonalStyleCollectionViewProps {
   collection: BeautyPersonalStyleCollection;
   activeSubIdx: number | null;
   onSelectSubProject: (idx: number | null) => void;
+  onZoomImage: (lightbox: LightboxState) => void;
 }
 
 const BeautyPersonalStyleCollectionView: React.FC<BeautyPersonalStyleCollectionViewProps> = ({
   collection,
   activeSubIdx,
   onSelectSubProject,
+  onZoomImage,
 }) => {
-  const [subMediaTab, setSubMediaTab] = useState<'video' | 'cover'>('video');
-
   const selectedSub =
     activeSubIdx !== null ? collection.subProjects[activeSubIdx] ?? null : null;
-
-  useEffect(() => {
-    setSubMediaTab('video');
-  }, [activeSubIdx]);
 
   // OVERVIEW: 03 — BEAUTY & PERSONAL STYLE (two independent clickable sub-projects)
   if (!selectedSub) {
@@ -1656,7 +1653,7 @@ const BeautyPersonalStyleCollectionView: React.FC<BeautyPersonalStyleCollectionV
           <div className="cw-disco-hero__top">
             <span className="cw-mono cw-disco-kicker">{collection.overviewKicker}</span>
             <span className="cw-mono cw-disco-count">
-              0{collection.subProjects.length} INDEPENDENT SUB-PROJECTS
+              0{collection.subProjects.length} INDEPENDENT PROJECTS
             </span>
           </div>
 
@@ -1676,20 +1673,24 @@ const BeautyPersonalStyleCollectionView: React.FC<BeautyPersonalStyleCollectionV
               <button
                 type="button"
                 onClick={() => onSelectSubProject(idx)}
-                className="cw-disco-card__btn"
+                className={`cw-disco-card__btn${
+                  sub.coverAspect === 'landscape' ? ' cw-style-card__btn--landscape' : ''
+                }`}
                 aria-label={`Open ${sub.fullTitle}`}
               >
                 <div
-                  className="cw-disco-card__media cw-style-card__cover"
-                  style={{ backgroundColor: sub.accentBg }}
+                  className={`cw-disco-card__media cw-style-card__media${
+                    sub.coverAspect === 'landscape' ? ' cw-style-card__media--contain' : ''
+                  }`}
                 >
-                  <div className="cw-style-card__cover-inner">
-                    <span className="cw-style-card__kicker cw-mono">{sub.formatTag}</span>
-                    <span className="cw-style-card__cover-title">{sub.title}</span>
-                    <span className="cw-style-card__cover-status cw-mono">
-                      {sub.coverStatus}
-                    </span>
-                  </div>
+                  <img
+                    src={sub.coverSrc}
+                    alt={sub.coverAlt}
+                    className={`cw-style-card__img${
+                      sub.coverAspect === 'landscape' ? ' cw-style-card__img--contain' : ''
+                    }`}
+                    loading="eager"
+                  />
                   <span className="cw-disco-card__index cw-mono">{sub.id}</span>
                 </div>
 
@@ -1698,6 +1699,7 @@ const BeautyPersonalStyleCollectionView: React.FC<BeautyPersonalStyleCollectionV
                     <span className="cw-disco-tag cw-disco-tag--pink cw-mono">
                       {sub.categoryTag}
                     </span>
+                    <span className="cw-disco-tag cw-mono">{sub.platformBadge}</span>
                     <span className="cw-disco-tag cw-mono">{sub.formatTag}</span>
                   </div>
 
@@ -1706,7 +1708,7 @@ const BeautyPersonalStyleCollectionView: React.FC<BeautyPersonalStyleCollectionV
                   <p className="cw-disco-card__desc">{sub.cardSummary}</p>
 
                   <span className="cw-disco-card__cta cw-mono">
-                    <span>OPEN SUB-PROJECT</span>
+                    <span>OPEN PROJECT</span>
                     <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </span>
                 </div>
@@ -1720,6 +1722,8 @@ const BeautyPersonalStyleCollectionView: React.FC<BeautyPersonalStyleCollectionV
 
   const otherSubIdx = activeSubIdx === 0 ? 1 : 0;
   const otherSub = collection.subProjects[otherSubIdx];
+  const isSingleRecord = selectedSub.performanceRecords.length === 1;
+  const isThreeRecords = selectedSub.performanceRecords.length === 3;
 
   // INDEPENDENT SUB-PROJECT DETAIL: 01 — THE RETRO PERM or 02 — BEAUTY REVIEW
   return (
@@ -1754,36 +1758,12 @@ const BeautyPersonalStyleCollectionView: React.FC<BeautyPersonalStyleCollectionV
       </div>
 
       <div className="cw-case-spread">
-        {/* Independent Media Column (Dedicated Video & Cover Slots) */}
+        {/* Independent Authentic Cover Column (Click to Enlarge) */}
         <div className="cw-case-video-col">
-          <div className="cw-detail-media__tabs cw-style-media-tabs" role="tablist" aria-label="Sub-project media format">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={subMediaTab === 'video'}
-              onClick={() => setSubMediaTab('video')}
-              className={`cw-media-tab${subMediaTab === 'video' ? ' cw-media-tab--active' : ''}`}
-            >
-              <Film className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Video</span>
-            </button>
-
-            <button
-              type="button"
-              role="tab"
-              aria-selected={subMediaTab === 'cover'}
-              onClick={() => setSubMediaTab('cover')}
-              className={`cw-media-tab${subMediaTab === 'cover' ? ' cw-media-tab--active' : ''}`}
-            >
-              <Images className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Cover</span>
-            </button>
-          </div>
-
-          <div className="cw-video-card">
+          <div className="cw-rental-cover-frame">
             <div className="cw-video-card__bar">
               <span className="cw-mono cw-video-card__track">
-                {selectedSub.code} · {selectedSub.title}
+                {selectedSub.code} · ORIGINAL COVER
               </span>
               <span
                 className="cw-video-card__dot"
@@ -1792,31 +1772,45 @@ const BeautyPersonalStyleCollectionView: React.FC<BeautyPersonalStyleCollectionV
               />
             </div>
 
-            <div
-              className="cw-style-media-frame"
-              style={{ backgroundColor: selectedSub.accentBg }}
+            <button
+              type="button"
+              onClick={() =>
+                onZoomImage({
+                  src: selectedSub.coverSrc,
+                  alt: selectedSub.coverAlt,
+                  caption: selectedSub.coverCaption,
+                  platformName: selectedSub.platformBadge,
+                })
+              }
+              className="cw-beauty-detail-shot-btn"
+              aria-label={`Enlarge ${selectedSub.title} original cover`}
             >
-              <div className="cw-style-media-frame__inner">
-                <span className="cw-media-slot__kicker cw-mono">
-                  {subMediaTab === 'video'
-                    ? 'INDEPENDENT VIDEO SLOT · 9:16'
-                    : 'INDEPENDENT COVER SLOT · 9:16'}
+              <span
+                className={
+                  selectedSub.coverAspect === 'portrait'
+                    ? 'cw-rental-cover-wrap'
+                    : 'cw-style-cover-wrap--landscape'
+                }
+              >
+                <img
+                  src={selectedSub.coverSrc}
+                  alt={selectedSub.coverAlt}
+                  className={
+                    selectedSub.coverAspect === 'portrait'
+                      ? 'cw-rental-cover-img'
+                      : 'cw-style-cover-img--landscape'
+                  }
+                  loading="eager"
+                />
+              </span>
+              <span className="cw-disco-audience__shot-bar cw-mono">
+                <span>ORIGINAL PLATFORM COVER</span>
+                <span className="cw-disco-audience__zoom">
+                  <ZoomIn className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>CLICK TO ENLARGE</span>
                 </span>
-
-                <div className="cw-style-media-frame__center">
-                  <span className="cw-media-slot__title">{selectedSub.fullTitle}</span>
-                  <p className="cw-media-slot__desc">
-                    {subMediaTab === 'video'
-                      ? 'Dedicated vertical video container reserved for this independent project.'
-                      : 'Dedicated cover frame reserved for this independent project.'}
-                  </p>
-                </div>
-
-                <span className="cw-media-slot__meta cw-mono">
-                  {subMediaTab === 'video' ? selectedSub.videoStatus : selectedSub.coverStatus}
-                </span>
-              </div>
-            </div>
+              </span>
+            </button>
           </div>
         </div>
 
@@ -1827,7 +1821,7 @@ const BeautyPersonalStyleCollectionView: React.FC<BeautyPersonalStyleCollectionV
               <span className="cw-disco-tag cw-disco-tag--pink cw-mono">
                 {selectedSub.categoryTag}
               </span>
-              <span className="cw-disco-tag cw-mono">{selectedSub.code}</span>
+              <span className="cw-disco-tag cw-mono">{selectedSub.platformBadge}</span>
               <span className="cw-disco-tag cw-mono">{selectedSub.formatTag}</span>
             </div>
 
@@ -1838,61 +1832,31 @@ const BeautyPersonalStyleCollectionView: React.FC<BeautyPersonalStyleCollectionV
           </header>
 
           <div className="cw-case-sections">
-            <section className="cw-case-block" aria-labelledby="cw-style-overview">
-              <h2 id="cw-style-overview" className="cw-case-block__heading">
-                Project Overview
-              </h2>
-              <div className="cw-case-prose">
-                <p>{selectedSub.overview}</p>
-              </div>
-            </section>
-
-            <section className="cw-case-block" aria-labelledby="cw-style-role">
-              <h2 id="cw-style-role" className="cw-case-block__heading">
-                My Role
-              </h2>
-              <div className="cw-case-prose">
-                <p>{selectedSub.myRole}</p>
-              </div>
-            </section>
-
-            <section className="cw-case-block" aria-labelledby="cw-style-performance">
-              <h2 id="cw-style-performance" className="cw-case-block__heading">
-                Performance
-              </h2>
-              <div className="cw-platform-stats">
-                {selectedSub.performanceMetricsLabels.map((metricLabel) => (
-                  <div key={metricLabel} className="cw-stat-tile">
-                    <span className="cw-stat-tile__value">—</span>
-                    <span className="cw-stat-tile__label cw-mono">{metricLabel}</span>
-                  </div>
-                ))}
-              </div>
-              <div className="cw-beauty-analytics-slot cw-style-perf-note">
-                <span className="cw-media-slot__kicker cw-mono">
-                  PERFORMANCE SLOT · AWAITING VERIFIED METRICS
-                </span>
-                <p className="cw-beauty-analytics-slot__text">{selectedSub.performanceNote}</p>
-              </div>
-            </section>
-
-            <section className="cw-case-block" aria-labelledby="cw-style-link">
-              <h2 id="cw-style-link" className="cw-case-block__heading">
-                External Platform Link
-              </h2>
-              <div className="cw-beauty-analytics-slot">
-                <span className="cw-media-slot__kicker cw-mono">
-                  {selectedSub.externalPlatformLabel}
-                </span>
-                <p className="cw-beauty-analytics-slot__text">
-                  {selectedSub.externalStatusNote}
-                </p>
-              </div>
-            </section>
+            {selectedSub.storySections.map((sec) => (
+              <section key={sec.heading} className="cw-case-block">
+                <h2 className="cw-case-block__heading">{sec.heading}</h2>
+                <div className="cw-case-prose">
+                  <p>{sec.body}</p>
+                </div>
+              </section>
+            ))}
           </div>
 
-          {otherSub && (
-            <div className="cw-disco-actions">
+          <div className="cw-disco-actions">
+            {selectedSub.externalLinks.map((ext) => (
+              <a
+                key={ext.url}
+                href={ext.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="cw-ext-btn"
+              >
+                <span>{ext.label}</span>
+                <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+              </a>
+            ))}
+
+            {otherSub && (
               <button
                 type="button"
                 onClick={() => onSelectSubProject(otherSubIdx)}
@@ -1901,10 +1865,408 @@ const BeautyPersonalStyleCollectionView: React.FC<BeautyPersonalStyleCollectionV
                 <span>OPEN SUB-PROJECT: {otherSub.fullTitle}</span>
                 <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
               </button>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </div>
+
+      {/* Cross-Platform / Platform Performance & Original Screenshots Band */}
+      <section className="cw-case-metrics-band" aria-labelledby="cw-style-metrics-heading">
+        <div className="cw-band-header">
+          <span className="cw-mono cw-band-kicker">
+            {isSingleRecord ? 'PLATFORM PERFORMANCE' : 'CROSS-PLATFORM PERFORMANCE'}
+          </span>
+          <h2 id="cw-style-metrics-heading" className="cw-band-title">
+            Verified Reach &amp; Platform Screenshots
+          </h2>
+        </div>
+
+        <div
+          className={`cw-platforms-grid${
+            isSingleRecord
+              ? ' cw-platforms-grid--single'
+              : isThreeRecords
+                ? ' cw-style-records-grid--three'
+                : ''
+          }`}
+        >
+          {selectedSub.performanceRecords.map((record) => {
+            const shots = record.screenshots ?? [
+              {
+                src: record.screenshotSrc,
+                alt: record.screenshotAlt,
+                caption: record.screenshotCaption,
+              },
+            ];
+
+            return (
+              <article key={record.id} className="cw-platform-card">
+                <header className="cw-platform-card__head">
+                  <div className="cw-platform-card__title-wrap">
+                    <span
+                      className="cw-platform-swatch"
+                      style={{ backgroundColor: record.accentColor }}
+                      aria-hidden="true"
+                    />
+                    <h3 className="cw-platform-card__name">{record.sourceTitle}</h3>
+                  </div>
+                  <span className="cw-mono cw-platform-card__badge">{record.badge}</span>
+                </header>
+
+                <div
+                  className={`cw-platform-stats${
+                    record.stats.length === 1
+                      ? ' cw-platform-stats--single'
+                      : record.stats.length >= 6
+                        ? ' cw-platform-stats--six'
+                        : ''
+                  }`}
+                >
+                  {record.stats.map((stat) => (
+                    <div key={`${record.id}-${stat.label}`} className="cw-stat-tile">
+                      <span className="cw-stat-tile__value">{stat.value}</span>
+                      <span className="cw-stat-tile__label cw-mono">{stat.label}</span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="cw-screenshot-stack">
+                  {shots.map((shot) => (
+                    <button
+                      key={shot.src}
+                      type="button"
+                      onClick={() =>
+                        onZoomImage({
+                          src: shot.src,
+                          alt: shot.alt,
+                          caption: shot.caption,
+                          platformName: record.sourceTitle,
+                        })
+                      }
+                      className="cw-screenshot-trigger"
+                      aria-label={`Enlarge ${shot.caption}`}
+                    >
+                      <span className="cw-screenshot-thumb-wrap">
+                        <img
+                          src={shot.src}
+                          alt={shot.alt}
+                          className="cw-screenshot-thumb"
+                          loading="lazy"
+                        />
+                      </span>
+                      <span className="cw-screenshot-meta">
+                        <span className="cw-screenshot-caption">{shot.caption}</span>
+                        <span className="cw-screenshot-cta cw-mono">
+                          <ZoomIn className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>CLICK TO ENLARGE</span>
+                        </span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+
+        {selectedSub.performanceSectionNote && (
+          <p className="cw-disco-audience__note cw-mono">
+            {selectedSub.performanceSectionNote}
+          </p>
+        )}
+      </section>
+    </div>
+  );
+};
+
+interface BrandStrategyCaseStudyViewProps {
+  project: WorkSkeletonProject;
+  study: BrandStrategyCaseStudy;
+  onZoomImage: (lightbox: LightboxState) => void;
+}
+
+const BrandStrategyCaseStudyView: React.FC<BrandStrategyCaseStudyViewProps> = ({
+  project,
+  study,
+  onZoomImage,
+}) => {
+  return (
+    <div className="cw-case cw-brand-case">
+      {/* 1. Project Overview */}
+      <header className="cw-brand-hero">
+        <div className="cw-brand-meta-line cw-mono">
+          <span>{project.editionTag}</span>
+          <span aria-hidden="true">·</span>
+          <span>{study.category}</span>
+          <span aria-hidden="true">·</span>
+          <span>BARCELONA</span>
+        </div>
+
+        <h1 id="cw-detail-heading" className="cw-brand-title">
+          {study.title}
+        </h1>
+
+        <div className="cw-brand-intro">
+          {study.introParagraphs.map((paragraph, idx) => (
+            <p key={idx}>{paragraph}</p>
+          ))}
+        </div>
+      </header>
+
+      {/* 2. Project Snapshot */}
+      <section className="cw-brand-snapshot" aria-label="Project Snapshot">
+        <div className="cw-brand-section-head">
+          <span className="cw-mono cw-band-kicker">01 · PROJECT SNAPSHOT</span>
+          <span className="cw-mono cw-brand-scope-note">
+            BRAND CONTENT STRATEGY · PRE-LAUNCH OVERVIEW
+          </span>
+        </div>
+
+        <div className="cw-brand-snapshot-grid">
+          {study.snapshot.map((item) => (
+            <div key={item.label} className="cw-brand-snapshot-cell">
+              <span className="cw-brand-snapshot-cell__value">{item.value}</span>
+              <span className="cw-mono cw-brand-snapshot-cell__label">{item.label}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 3. My Role */}
+      <section className="cw-brand-section" aria-labelledby="cw-brand-role-heading">
+        <div className="cw-band-header">
+          <span className="cw-mono cw-band-kicker">02 · MY ROLE</span>
+          <h2 id="cw-brand-role-heading" className="cw-band-title">
+            Strategy, Research &amp; Brand Copywriting Scope
+          </h2>
+        </div>
+
+        <div className="cw-brand-roles-grid">
+          {study.roles.map((role, index) => (
+            <article key={role.title} className="cw-brand-role-card">
+              <div className="cw-brand-role-card__head">
+                <span className="cw-mono cw-brand-index-num">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <h3 className="cw-brand-role-card__title">{role.title}</h3>
+              </div>
+              <p className="cw-brand-role-card__desc">{role.description}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* 4. Content Framework */}
+      <section className="cw-brand-section" aria-labelledby="cw-brand-pillars-heading">
+        <div className="cw-band-header">
+          <span className="cw-mono cw-band-kicker">03 · CONTENT FRAMEWORK</span>
+          <h2 id="cw-brand-pillars-heading" className="cw-band-title">
+            Five Content Pillars Across Instagram &amp; Xiaohongshu
+          </h2>
+        </div>
+
+        <div className="cw-brand-pillars-grid">
+          {study.pillars.map((pillar) => (
+            <article key={pillar.number} className="cw-brand-pillar-card">
+              <div className="cw-brand-pillar-card__top">
+                <span className="cw-mono cw-brand-pillar-card__num">{pillar.number}</span>
+                <span className="cw-brand-pillar-card__rule" aria-hidden="true" />
+              </div>
+              <h3 className="cw-brand-pillar-card__title">{pillar.title}</h3>
+              <p className="cw-brand-pillar-card__focus">{pillar.focus}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* 5. Website & Digital Brand Experience */}
+      <section className="cw-brand-section" aria-labelledby="cw-brand-web-heading">
+        <div className="cw-band-header">
+          <span className="cw-mono cw-band-kicker">
+            04 · {study.websiteExperience.kicker}
+          </span>
+          <h2 id="cw-brand-web-heading" className="cw-band-title">
+            {study.websiteExperience.heading}
+          </h2>
+          {study.websiteExperience.description && (
+            <p className="cw-brand-section-desc">{study.websiteExperience.description}</p>
+          )}
+        </div>
+
+        <div className="cw-brand-chapters">
+          {study.websiteExperience.chapters.map((chapter) => {
+            if (chapter.layout === 'hero') {
+              const visual = chapter.visuals[0];
+              return (
+                <article key={chapter.id} className="cw-brand-chapter cw-brand-chapter--hero">
+                  <div className="cw-brand-chapter__intro">
+                    <div className="cw-brand-chapter__meta">
+                      <span className="cw-mono cw-brand-chapter__code">{chapter.code}</span>
+                      <h3 className="cw-brand-chapter__title">{chapter.title}</h3>
+                    </div>
+                    <p className="cw-brand-chapter__summary">{chapter.summary}</p>
+                    {chapter.highlights && chapter.highlights.length > 0 && (
+                      <ul className="cw-brand-highlights">
+                        {chapter.highlights.map((bullet) => (
+                          <li key={bullet}>{bullet}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+
+                  {visual && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onZoomImage({
+                          src: visual.src,
+                          alt: visual.alt,
+                          caption: visual.caption,
+                          platformName: 'WWJ Coffee Lab Website',
+                        })
+                      }
+                      className="cw-brand-shot-frame cw-brand-shot-frame--large"
+                      aria-label={`Enlarge ${visual.caption}`}
+                    >
+                      <span className="cw-brand-shot-bar cw-mono">
+                        <span>{visual.pageLabel}</span>
+                        <span className="cw-brand-shot-zoom">
+                          <ZoomIn className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>CLICK TO ENLARGE</span>
+                        </span>
+                      </span>
+                      <span className="cw-brand-shot-media">
+                        <img
+                          src={visual.src}
+                          alt={visual.alt}
+                          className="cw-brand-shot-img"
+                          loading="eager"
+                        />
+                      </span>
+                    </button>
+                  )}
+                </article>
+              );
+            }
+
+            if (chapter.layout === 'split') {
+              const visual = chapter.visuals[0];
+              return (
+                <article key={chapter.id} className="cw-brand-chapter cw-brand-chapter--split">
+                  {visual && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onZoomImage({
+                          src: visual.src,
+                          alt: visual.alt,
+                          caption: visual.caption,
+                          platformName: 'WWJ Coffee Lab Website',
+                        })
+                      }
+                      className="cw-brand-shot-frame"
+                      aria-label={`Enlarge ${visual.caption}`}
+                    >
+                      <span className="cw-brand-shot-bar cw-mono">
+                        <span>{visual.pageLabel}</span>
+                        <span className="cw-brand-shot-zoom">
+                          <ZoomIn className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>CLICK TO ENLARGE</span>
+                        </span>
+                      </span>
+                      <span className="cw-brand-shot-media">
+                        <img
+                          src={visual.src}
+                          alt={visual.alt}
+                          className="cw-brand-shot-img"
+                          loading="lazy"
+                        />
+                      </span>
+                    </button>
+                  )}
+
+                  <div className="cw-brand-chapter__side">
+                    <span className="cw-mono cw-brand-chapter__code">{chapter.code}</span>
+                    <h3 className="cw-brand-chapter__title">{chapter.title}</h3>
+                    <p className="cw-brand-chapter__summary">{chapter.summary}</p>
+                    {chapter.highlights && chapter.highlights.length > 0 && (
+                      <ul className="cw-brand-highlights">
+                        {chapter.highlights.map((bullet) => (
+                          <li key={bullet}>{bullet}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </article>
+              );
+            }
+
+            return (
+              <article key={chapter.id} className="cw-brand-chapter cw-brand-chapter--paired">
+                <div className="cw-brand-chapter__intro">
+                  <div className="cw-brand-chapter__meta">
+                    <span className="cw-mono cw-brand-chapter__code">{chapter.code}</span>
+                    <h3 className="cw-brand-chapter__title">{chapter.title}</h3>
+                  </div>
+                  <p className="cw-brand-chapter__summary">{chapter.summary}</p>
+                  {chapter.highlights && chapter.highlights.length > 0 && (
+                    <ul className="cw-brand-highlights">
+                      {chapter.highlights.map((bullet) => (
+                        <li key={bullet}>{bullet}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+
+                <div className="cw-brand-paired-grid">
+                  {chapter.visuals.map((visual, vIdx) => (
+                    <button
+                      key={visual.src}
+                      type="button"
+                      onClick={() =>
+                        onZoomImage({
+                          src: visual.src,
+                          alt: visual.alt,
+                          caption: visual.caption,
+                          platformName: 'WWJ Coffee Lab Website',
+                        })
+                      }
+                      className={`cw-brand-shot-frame${
+                        vIdx === 1 ? ' cw-brand-shot-frame--offset' : ''
+                      }`}
+                      aria-label={`Enlarge ${visual.caption}`}
+                    >
+                      <span className="cw-brand-shot-bar cw-mono">
+                        <span>{visual.pageLabel}</span>
+                        <span className="cw-brand-shot-zoom">
+                          <ZoomIn className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>CLICK TO ENLARGE</span>
+                        </span>
+                      </span>
+                      <span className="cw-brand-shot-media">
+                        <img
+                          src={visual.src}
+                          alt={visual.alt}
+                          className="cw-brand-shot-img"
+                          loading="lazy"
+                        />
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 6. Closing Section */}
+      <section className="cw-brand-closing" aria-labelledby="cw-brand-closing-heading">
+        <span className="cw-mono cw-band-kicker">05 · {study.closing.heading}</span>
+        <h2 id="cw-brand-closing-heading" className="cw-brand-closing__quote">
+          {study.closing.body}
+        </h2>
+      </section>
     </div>
   );
 };
@@ -2118,9 +2480,11 @@ export const WorkDetailOverlay: React.FC<WorkDetailOverlayProps> = ({
       ? activeStyleSubProject
         ? `${project.styleCollection.overviewCrumb} · ${activeStyleSubProject.fullTitle}`
         : project.styleCollection.overviewCrumb
-      : project.detail
-        ? `${project.id} / SELECTED WORK · ${project.detail.title}`
-        : `SELECTED WORK / ${project.fullTitle}`;
+      : project.brandCaseStudy
+        ? `${project.id} / SELECTED WORK · WWJ COFFEE LAB · ${project.brandCaseStudy.category}`
+        : project.detail
+          ? `${project.id} / SELECTED WORK · ${project.detail.title}`
+          : `SELECTED WORK / ${project.fullTitle}`;
 
   return (
     <>
@@ -2148,7 +2512,7 @@ export const WorkDetailOverlay: React.FC<WorkDetailOverlayProps> = ({
             </button>
           </header>
 
-          {/* Main Project Body: Collection Archive (01), Rich Case Study (02), Style Series (03), or Skeleton (04) */}
+          {/* Main Project Body: Collection Archive (01), Rich Case Study (02), Style Series (03), Brand Case Study (04) */}
           {project.collection ? (
             <LocalDiscoveryCollectionView
               collection={project.collection}
@@ -2168,6 +2532,13 @@ export const WorkDetailOverlay: React.FC<WorkDetailOverlayProps> = ({
               collection={project.styleCollection}
               activeSubIdx={activeStyleSubIdx}
               onSelectSubProject={handleSelectStyleSubProject}
+              onZoomImage={handleOpenZoom}
+            />
+          ) : project.brandCaseStudy ? (
+            <BrandStrategyCaseStudyView
+              project={project}
+              study={project.brandCaseStudy}
+              onZoomImage={handleOpenZoom}
             />
           ) : project.detail ? (
             <RichCaseStudyView

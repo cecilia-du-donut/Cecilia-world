@@ -19,11 +19,15 @@ interface ServicePillar {
   tapeAsset: string;
 }
 
+const SERVICE_LEFT_HEADLINE = 'What I can bring to your brand.';
+
+const SERVICE_LEFT_PARAGRAPHS = [
+  'From defining your brand direction to creating content that connects with your audience, I help turn marketing objectives into clear ideas and tangible outcomes.',
+  'Explore the services below to see how I can support your brand, from strategy and planning to creative execution.',
+];
+
 const SERVICE_HEADLINE =
   'I bring strategy and creativity together to help brands connect with people.';
-
-const SERVICE_INTRO =
-  'With a background in brand marketing, content and digital experiences, I bring ideas from strategy to execution. Having worked across different industries and cultures, I offer a perspective that connects audiences, markets and stories.';
 
 const SERVICE_PILLARS: ServicePillar[] = [
   {
@@ -406,8 +410,12 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate }) => {
       <div className="cw-services__workspace">
         <aside className="cw-services__intro-col" aria-label="Services Overview">
           <span className="cw-services__intro-kicker cw-mono">SERVICES</span>
-          <h1 className="cw-services__headline">{SERVICE_HEADLINE}</h1>
-          <p className="cw-services__intro">{SERVICE_INTRO}</p>
+          <h1 className="cw-services__headline">{SERVICE_LEFT_HEADLINE}</h1>
+          <div className="cw-services__intro">
+            {SERVICE_LEFT_PARAGRAPHS.map((paragraph, idx) => (
+              <p key={idx}>{paragraph}</p>
+            ))}
+          </div>
         </aside>
 
         {/* Main 3D Open Magazine */}

@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
-import { MenuModal } from './components/MenuModal';
 import { AboutPage } from './components/AboutPage';
 import { ServicesPage } from './components/ServicesPage';
 import { WorkPage } from './components/WorkPage';
+import { PersonalCanvasPage } from './components/PersonalCanvasPage';
+import { ResumePage } from './components/ResumePage';
+import { ContactPage } from './components/ContactPage';
 import { SectionPage } from './components/SectionPage';
 import { findMenuItemByPath } from './data/menuItems';
 
@@ -13,33 +15,21 @@ function parseRouteState(rawUrl?: string): { path: string; bagOpen: boolean; ful
     ? new URL(rawUrl, window.location.origin)
     : new URL(window.location.href);
   const rawPath = url.pathname || '/';
-  const path = rawPath === '/' ? '/' : rawPath.replace(/\/+$/, '').toLowerCase();
-  const bagOpen = path === '/' && url.searchParams.get('bag') === 'open';
-  const fullUrl = bagOpen ? '/?bag=open' : path;
-  return { path, bagOpen, fullUrl };
+  const normalizedPath = rawPath === '/' ? '/' : rawPath.replace(/\/+$/, '').toLowerCase();
+  if (normalizedPath === '/menu') {
+    return { path: '/', bagOpen: true, fullUrl: '/?bag=open' };
+  }
+  const bagOpen = normalizedPath === '/' && url.searchParams.get('bag') === 'open';
+  const fullUrl = bagOpen ? '/?bag=open' : normalizedPath;
+  return { path: normalizedPath, bagOpen, fullUrl };
 }
 
 export default function App() {
   const [route, setRoute] = useState(() => parseRouteState());
-  const [lastSectionPath, setLastSectionPath] = useState<string>(() => {
-    const initial = parseRouteState();
-    return findMenuItemByPath(initial.path) ? initial.path : '/';
-  });
-  const [lastHomeUrl, setLastHomeUrl] = useState<string>(() => {
-    const initial = parseRouteState();
-    return initial.path === '/' ? initial.fullUrl : '/';
-  });
 
   useEffect(() => {
     const handlePopState = () => {
-      const next = parseRouteState();
-      setRoute(next);
-      if (findMenuItemByPath(next.path) || next.path === '/') {
-        setLastSectionPath(next.path);
-      }
-      if (next.path === '/') {
-        setLastHomeUrl(next.fullUrl);
-      }
+      setRoute(parseRouteState());
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
@@ -51,40 +41,24 @@ export default function App() {
     if (currentFull !== next.fullUrl) {
       window.history.pushState({}, '', next.fullUrl);
     }
-    if (findMenuItemByPath(next.path) || next.path === '/') {
-      setLastSectionPath(next.path);
-    }
-    if (next.path === '/') {
-      setLastHomeUrl(next.fullUrl);
-    }
     setRoute(next);
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
-  const isMenuPage = route.path === '/menu';
+  const isPersonalCanvasRoute =
+    route.path === '/canvas' || route.path === '/work/personal-canvas';
+  const isResumeRoute =
+    route.path === '/experience' || route.path === '/cv' || route.path === '/resume';
   const activeSection = findMenuItemByPath(route.path);
-
-  if (isMenuPage) {
-    return (
-      <div className="min-h-screen bg-[#f3e9d5] text-[#3a1222] selection:bg-[#F000D8] selection:text-white">
-        <main>
-          <MenuModal
-            activePath={lastSectionPath}
-            onNavigate={navigateTo}
-            onClose={() => navigateTo(lastHomeUrl)}
-          />
-        </main>
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen bg-[#F3EEDF] text-[#171717] relative selection:bg-[#F000D8] selection:text-white">
       {/* Editorial Header */}
       <Header
-        onOpenMenu={() => navigateTo('/menu')}
+        onOpenMenu={() => navigateTo('/?bag=open')}
         isLightBackdrop={
-          (!activeSection && route.bagOpen) ||
+          !activeSection ||
+          isPersonalCanvasRoute ||
           activeSection?.path === '/about' ||
           activeSection?.path === '/services' ||
           activeSection?.path === '/work'
@@ -93,18 +67,24 @@ export default function App() {
 
       {/* Active Route View */}
       <main>
-        {activeSection ? (
+        {isPersonalCanvasRoute ? (
+          <PersonalCanvasPage onNavigate={navigateTo} />
+        ) : isResumeRoute ? (
+          <ResumePage onNavigate={navigateTo} />
+        ) : activeSection ? (
           activeSection.path === '/about' ? (
             <AboutPage onNavigate={navigateTo} />
           ) : activeSection.path === '/services' ? (
             <ServicesPage onNavigate={navigateTo} />
           ) : activeSection.path === '/work' ? (
-            <WorkPage />
+            <WorkPage onNavigate={navigateTo} />
+          ) : activeSection.path === '/contact' ? (
+            <ContactPage onNavigate={navigateTo} />
           ) : (
             <SectionPage
               section={activeSection}
               onNavigate={navigateTo}
-              onOpenMenu={() => navigateTo('/menu')}
+              onOpenMenu={() => navigateTo('/?bag=open')}
             />
           )
         ) : (

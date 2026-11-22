@@ -112,11 +112,13 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
             </div>
             <div className="cw-about__copy">
               <p>
-                With 10+ years of experience across marketing, branding and content, I&apos;ve
-                worked with global luxury brands, creative agencies and tech companies.
+                With 10+ years of experience across luxury retail, advertising and technology, I
+                bring together brand thinking, marketing strategy and a deep understanding of
+                audiences.
               </p>
               <p>
-                I enjoy turning business goals into meaningful brand stories and strategies that
+                I&apos;ve worked across different industries and markets, turning business objectives
+                into clear brand positioning, meaningful communication and content strategies that
                 connect with people.
               </p>
             </div>
@@ -145,12 +147,13 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
             </div>
             <div className="cw-about__copy">
               <p>
-                From storytelling and visual content to digital experiences, I&apos;m always exploring
-                new ways to bring ideas to life.
+                I bring ideas to life through storytelling, content creation and digital experiences
+                — from shaping the initial concept and creative direction to scripting, filming and
+                editing.
               </p>
               <p>
-                Curious by nature, I love connecting cultures, aesthetics and technology to create
-                something distinctive.
+                Whether developing a brand story, creating short-form video or exploring new digital
+                tools, I enjoy connecting creativity, culture and technology to make ideas happen.
               </p>
             </div>
           </article>

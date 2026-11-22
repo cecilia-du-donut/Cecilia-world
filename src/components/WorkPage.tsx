@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { SELECTED_WORK_INTRO, WORK_SKELETON_PROJECTS } from '../data/selectedWork';
 import { VinylRecordAnchor } from './VinylRecordAnchor';
-import { WorkPolaroidItem } from './WorkPolaroidItem';
+import { BASE_ORBIT_ANGLES, WorkPolaroidItem } from './WorkPolaroidItem';
 import { WorkDetailOverlay } from './WorkDetailOverlay';
 import './WorkPage.css';
 
@@ -20,47 +20,211 @@ const BACKDROP_STARS = [
   { top: '49%', right: '6%', size: 26, rot: -20 },
 ];
 
-export const WorkPage: React.FC = () => {
-  // Balanced 4-record upper-arc arrangement (01..04) with spotlight stepping cleanly across tracks
+const TURNTABLE_DEG_PER_SEC = 4.2; // Serene, restrained continuous rotation (~85s/rev)
+const SPOTLIGHT_ANCHOR_DEG = -46; // Upper-left focal quadrant aligned with 01 start angle
+
+function normalizeSignedDeg(deg: number): number {
+  let d = ((deg % 360) + 360) % 360;
+  if (d > 180) d -= 360;
+  return d;
+}
+
+interface WorkPageProps {
+  onNavigate?: (path: string) => void;
+}
+
+export const WorkPage: React.FC<WorkPageProps> = () => {
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const [detailOpen, setDetailOpen] = useState<boolean>(false);
-  const [isAutoPlaying, setIsAutoPlaying] = useState<boolean>(true);
-  const [isHoveringStage, setIsHoveringStage] = useState<boolean>(false);
+  const [isVinylSpinning, setIsVinylSpinning] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return true;
+    return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
 
   const stageRef = useRef<HTMLDivElement | null>(null);
-  const dragStartXRef = useRef<number | null>(null);
+  const vinylSpinRef = useRef<HTMLDivElement | null>(null);
+  const slotElsRef = useRef<(HTMLDivElement | null)[]>([null, null, null, null]);
+
+  const turntableAngleRef = useRef<number>(0);
+  const angularVelocityRef = useRef<number>(isVinylSpinning ? TURNTABLE_DEG_PER_SEC : 0);
+  const impulseVelocityRef = useRef<number>(0);
+  const targetAngleRef = useRef<number | null>(null);
+
+  const activeIndexRef = useRef<number>(0);
+  const isVinylSpinningRef = useRef<boolean>(isVinylSpinning);
+  const detailOpenRef = useRef<boolean>(detailOpen);
+  const isHoveringCoverRef = useRef<boolean>(false);
+  const dragLastXRef = useRef<number | null>(null);
+  const dragTotalPxRef = useRef<number>(0);
   const dragTriggeredRef = useRef<boolean>(false);
+
   const totalCount = WORK_SKELETON_PROJECTS.length;
   const activeProject = WORK_SKELETON_PROJECTS[activeIndex];
 
-  const stepCarousel = useCallback(
-    (direction: 1 | -1) => {
-      setActiveIndex((prev) => (prev + direction + totalCount) % totalCount);
-    },
-    [totalCount]
-  );
-
-  const jumpCarouselTo = useCallback(
-    (targetIndex: number) => {
-      if (targetIndex === activeIndex) return;
-      setActiveIndex(targetIndex);
-    },
-    [activeIndex]
-  );
-
-  // Subtle turntable carousel auto-advance (paused on hover, detail view, or reduced motion)
   useEffect(() => {
-    if (!isAutoPlaying || isHoveringStage || detailOpen) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    isVinylSpinningRef.current = isVinylSpinning;
+  }, [isVinylSpinning]);
 
-    const timer = window.setInterval(() => {
-      stepCarousel(1);
-    }, 2600);
+  useEffect(() => {
+    detailOpenRef.current = detailOpen;
+  }, [detailOpen]);
 
-    return () => window.clearInterval(timer);
-  }, [detailOpen, isAutoPlaying, isHoveringStage, stepCarousel]);
+  useEffect(() => {
+    activeIndexRef.current = activeIndex;
+  }, [activeIndex]);
 
-  // Keyboard arrows step carousel smoothly while on Archive view
+  const rotateTargetIntoSpotlight = useCallback((targetIdx: number) => {
+    const desiredOffset = SPOTLIGHT_ANCHOR_DEG - BASE_ORBIT_ANGLES[targetIdx];
+    const delta = normalizeSignedDeg(desiredOffset - turntableAngleRef.current);
+    impulseVelocityRef.current = 0;
+    activeIndexRef.current = targetIdx;
+    setActiveIndex(targetIdx);
+
+    if (detailOpenRef.current) {
+      turntableAngleRef.current += delta;
+      targetAngleRef.current = null;
+    } else {
+      targetAngleRef.current = turntableAngleRef.current + delta;
+    }
+  }, []);
+
+  const stepSpotlight = useCallback(
+    (direction: 1 | -1) => {
+      const nextIdx = (activeIndexRef.current + direction + totalCount) % totalCount;
+      rotateTargetIntoSpotlight(nextIdx);
+    },
+    [rotateTargetIntoSpotlight, totalCount]
+  );
+
+  const jumpSpotlightTo = useCallback(
+    (targetIndex: number) => {
+      rotateTargetIntoSpotlight(targetIndex);
+    },
+    [rotateTargetIntoSpotlight]
+  );
+
+  // Unified turntable loop: synced LP + 4 covers with hover deceleration & scroll/drag inertia
+  useEffect(() => {
+    let rafId = 0;
+    let lastTime = performance.now();
+
+    const applyTransforms = () => {
+      const angle = turntableAngleRef.current;
+
+      if (vinylSpinRef.current) {
+        vinylSpinRef.current.style.transform = `rotate(${angle.toFixed(3)}deg)`;
+      }
+
+      let closestIdx = activeIndexRef.current;
+      let closestDist = 360;
+
+      for (let i = 0; i < BASE_ORBIT_ANGLES.length; i += 1) {
+        const slotAngle = BASE_ORBIT_ANGLES[i] + angle;
+        const rad = (slotAngle * Math.PI) / 180;
+        const ox = Math.sin(rad);
+        const oy = -Math.cos(rad);
+
+        const el = slotElsRef.current[i];
+        if (el) {
+          el.style.setProperty('--cw-ox', ox.toFixed(5));
+          el.style.setProperty('--cw-oy', oy.toFixed(5));
+        }
+
+        const distFromAnchor = Math.abs(normalizeSignedDeg(slotAngle - SPOTLIGHT_ANCHOR_DEG));
+        if (distFromAnchor < closestDist) {
+          closestDist = distFromAnchor;
+          closestIdx = i;
+        }
+      }
+
+      if (!detailOpenRef.current && targetAngleRef.current === null && closestIdx !== activeIndexRef.current) {
+        activeIndexRef.current = closestIdx;
+        setActiveIndex(closestIdx);
+      }
+    };
+
+    const tick = (now: number) => {
+      const rawDt = (now - lastTime) / 1000;
+      lastTime = now;
+      const dt = Math.min(rawDt, 0.05);
+
+      const pausedByOverlay = detailOpenRef.current;
+      const dragging = dragLastXRef.current !== null;
+
+      if (!pausedByOverlay && !dragging) {
+        if (targetAngleRef.current !== null) {
+          const remaining = targetAngleRef.current - turntableAngleRef.current;
+          if (Math.abs(remaining) < 0.2) {
+            turntableAngleRef.current = targetAngleRef.current;
+            targetAngleRef.current = null;
+          } else {
+            turntableAngleRef.current += remaining * Math.min(1, dt * 7.5);
+          }
+        } else {
+          // Ambient serene spin (pauses gently whenever hovering a cover so clicking is effortless)
+          const targetBaseSpeed =
+            isVinylSpinningRef.current && !isHoveringCoverRef.current ? TURNTABLE_DEG_PER_SEC : 0;
+          angularVelocityRef.current +=
+            (targetBaseSpeed - angularVelocityRef.current) * Math.min(1, dt * 6);
+
+          // Subtle decaying inertia from mouse wheel / scroll / drag release
+          impulseVelocityRef.current *= Math.exp(-5.2 * dt);
+          if (Math.abs(impulseVelocityRef.current) < 0.05) {
+            impulseVelocityRef.current = 0;
+          }
+
+          turntableAngleRef.current +=
+            (angularVelocityRef.current + impulseVelocityRef.current) * dt;
+        }
+      }
+
+      applyTransforms();
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    applyTransforms();
+    rafId = window.requestAnimationFrame(tick);
+
+    return () => window.cancelAnimationFrame(rafId);
+  }, []);
+
+  // Subtle passive page-scroll & turntable wheel follow without ever blocking normal scrolling
+  useEffect(() => {
+    let lastScrollY = window.scrollY;
+
+    const handleScroll = () => {
+      if (detailOpenRef.current) return;
+      const dy = window.scrollY - lastScrollY;
+      lastScrollY = window.scrollY;
+      if (Math.abs(dy) > 0.2) {
+        targetAngleRef.current = null;
+        turntableAngleRef.current += dy * 0.12;
+      }
+    };
+
+    const stageEl = stageRef.current;
+    const handleWheel = (event: WheelEvent) => {
+      if (detailOpenRef.current) return;
+      const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+      if (Math.abs(delta) < 0.5) return;
+      targetAngleRef.current = null;
+      const clampedDelta = Math.max(-80, Math.min(80, delta));
+      impulseVelocityRef.current = Math.max(
+        -95,
+        Math.min(95, impulseVelocityRef.current + clampedDelta * 0.42)
+      );
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    stageEl?.addEventListener('wheel', handleWheel, { passive: true });
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      stageEl?.removeEventListener('wheel', handleWheel);
+    };
+  }, []);
+
+  // Keyboard arrows step highlight smoothly while on Archive view
   useEffect(() => {
     if (detailOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -69,26 +233,34 @@ export const WorkPage: React.FC = () => {
 
       if (event.key === 'ArrowLeft') {
         event.preventDefault();
-        stepCarousel(-1);
+        stepSpotlight(-1);
       } else if (event.key === 'ArrowRight') {
         event.preventDefault();
-        stepCarousel(1);
+        stepSpotlight(1);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [detailOpen, stepCarousel]);
+  }, [detailOpen, stepSpotlight]);
 
   const handleOpenProject = useCallback((index: number) => {
     if (dragTriggeredRef.current) {
       dragTriggeredRef.current = false;
       return;
     }
+    const desiredOffset = SPOTLIGHT_ANCHOR_DEG - BASE_ORBIT_ANGLES[index];
+    const delta = normalizeSignedDeg(desiredOffset - turntableAngleRef.current);
+    turntableAngleRef.current += delta;
+    targetAngleRef.current = null;
+    impulseVelocityRef.current = 0;
+    detailOpenRef.current = true;
+    activeIndexRef.current = index;
     setActiveIndex(index);
     setDetailOpen(true);
   }, []);
 
   const handleCloseDetail = useCallback(() => {
+    detailOpenRef.current = false;
     setDetailOpen(false);
     const activeId = WORK_SKELETON_PROJECTS[activeIndex]?.id;
     window.requestAnimationFrame(() => {
@@ -99,27 +271,38 @@ export const WorkPage: React.FC = () => {
   }, [activeIndex]);
 
   const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (detailOpenRef.current) return;
     if (event.pointerType === 'mouse' && event.button !== 0) return;
-    dragStartXRef.current = event.clientX;
+    dragLastXRef.current = event.clientX;
+    dragTotalPxRef.current = 0;
     dragTriggeredRef.current = false;
   };
 
   const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (dragStartXRef.current === null) return;
-    const dx = event.clientX - dragStartXRef.current;
-    if (Math.abs(dx) > 42) {
+    if (dragLastXRef.current === null || detailOpenRef.current) return;
+    const dx = event.clientX - dragLastXRef.current;
+    dragLastXRef.current = event.clientX;
+    dragTotalPxRef.current += Math.abs(dx);
+
+    if (dragTotalPxRef.current > 12) {
       dragTriggeredRef.current = true;
-      stepCarousel(dx < 0 ? 1 : -1);
-      dragStartXRef.current = null;
+      targetAngleRef.current = null;
     }
+
+    turntableAngleRef.current += dx * 0.26;
+    impulseVelocityRef.current = Math.max(-90, Math.min(90, dx * 2.2));
   };
 
   const handlePointerEnd = () => {
-    dragStartXRef.current = null;
+    dragLastXRef.current = null;
     window.setTimeout(() => {
       dragTriggeredRef.current = false;
     }, 60);
   };
+
+  const handleCoverHoverChange = useCallback((hovered: boolean) => {
+    isHoveringCoverRef.current = hovered;
+  }, []);
 
   return (
     <>
@@ -181,21 +364,19 @@ export const WorkPage: React.FC = () => {
             </div>
           </header>
 
-          {/* Giant Rising Vinyl LP + Orbiting 4 Colored-Border Square Artworks */}
+          {/* Unified Turntable: Serene Synced Rotation + Hover Freeze + Wheel/Drag Inertia */}
           <div
             ref={stageRef}
-            className="cw-turntable-stage"
-            onMouseEnter={() => setIsHoveringStage(true)}
-            onMouseLeave={() => setIsHoveringStage(false)}
+            className="cw-turntable-stage cw-turntable-stage--interactive"
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerEnd}
             onPointerCancel={handlePointerEnd}
             role="region"
-            aria-label="Rotating vinyl record archive carousel"
+            aria-label="Interactive vinyl record archive turntable"
           >
             <div className="cw-turntable-hub">
-              <VinylRecordAnchor />
+              <VinylRecordAnchor spinRef={vinylSpinRef} />
 
               {WORK_SKELETON_PROJECTS.map((project, index) => (
                 <WorkPolaroidItem
@@ -204,71 +385,75 @@ export const WorkPage: React.FC = () => {
                   slotIndex={index}
                   isActiveSpotlight={index === activeIndex}
                   onSelect={() => handleOpenProject(index)}
+                  slotRef={(el) => {
+                    slotElsRef.current[index] = el;
+                  }}
+                  onHoverChange={handleCoverHoverChange}
                 />
               ))}
             </div>
+          </div>
 
-            {/* Crisp Carousel Controls Dock anchored along bottom rim of turntable */}
-            <div className="cw-carousel-bar">
+          {/* Crisp Carousel Controls Dock cleanly below turntable without blocking vinyl or labels */}
+          <div className="cw-carousel-bar">
+            <button
+              type="button"
+              onClick={() => stepSpotlight(-1)}
+              className="cw-carousel-btn"
+              aria-label="Rotate turntable to previous project"
+            >
+              <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+              <span>PREV</span>
+            </button>
+
+            <div className="cw-carousel-dots" role="tablist" aria-label="Select vinyl track">
+              {WORK_SKELETON_PROJECTS.map((item, idx) => {
+                const isActive = idx === activeIndex;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => jumpSpotlightTo(idx)}
+                    className={`cw-carousel-dot${isActive ? ' cw-carousel-dot--active' : ''}`}
+                    aria-label={`Rotate to ${item.fullTitle}`}
+                  >
+                    {item.id}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="cw-carousel-right">
               <button
                 type="button"
-                onClick={() => stepCarousel(-1)}
-                className="cw-carousel-btn"
-                aria-label="Rotate carousel to previous project"
+                onClick={() => setIsVinylSpinning((prev) => !prev)}
+                className="cw-carousel-btn cw-carousel-btn--quiet"
+                aria-label={isVinylSpinning ? 'Pause turntable rotation' : 'Resume turntable rotation'}
               >
-                <ChevronLeft className="w-4 h-4" aria-hidden="true" />
-                <span>PREV</span>
+                {isVinylSpinning ? (
+                  <>
+                    <Pause className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>PAUSE</span>
+                  </>
+                ) : (
+                  <>
+                    <Play className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>SPIN</span>
+                  </>
+                )}
               </button>
 
-              <div className="cw-carousel-dots" role="tablist" aria-label="Select vinyl track">
-                {WORK_SKELETON_PROJECTS.map((item, idx) => {
-                  const isActive = idx === activeIndex;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      onClick={() => jumpCarouselTo(idx)}
-                      className={`cw-carousel-dot${isActive ? ' cw-carousel-dot--active' : ''}`}
-                      aria-label={`Highlight ${item.fullTitle}`}
-                    >
-                      {item.id}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="cw-carousel-right">
-                <button
-                  type="button"
-                  onClick={() => setIsAutoPlaying((prev) => !prev)}
-                  className="cw-carousel-btn cw-carousel-btn--quiet"
-                  aria-label={isAutoPlaying ? 'Pause carousel rotation' : 'Resume carousel rotation'}
-                >
-                  {isAutoPlaying ? (
-                    <>
-                      <Pause className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>PAUSE</span>
-                    </>
-                  ) : (
-                    <>
-                      <Play className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>AUTO</span>
-                    </>
-                  )}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => stepCarousel(1)}
-                  className="cw-carousel-btn"
-                  aria-label="Rotate carousel to next project"
-                >
-                  <span>NEXT</span>
-                  <ChevronRight className="w-4 h-4" aria-hidden="true" />
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => stepSpotlight(1)}
+                className="cw-carousel-btn"
+                aria-label="Rotate turntable to next project"
+              >
+                <span>NEXT</span>
+                <ChevronRight className="w-4 h-4" aria-hidden="true" />
+              </button>
             </div>
           </div>
         </div>
@@ -280,9 +465,9 @@ export const WorkPage: React.FC = () => {
           project={activeProject}
           projectIndex={activeIndex}
           onClose={handleCloseDetail}
-          onPrevProject={() => stepCarousel(-1)}
-          onNextProject={() => stepCarousel(1)}
-          onSelectProject={(idx) => setActiveIndex(idx)}
+          onPrevProject={() => stepSpotlight(-1)}
+          onNextProject={() => stepSpotlight(1)}
+          onSelectProject={(idx) => jumpSpotlightTo(idx)}
         />
       )}
     </>

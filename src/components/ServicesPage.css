@@ -116,6 +116,14 @@
   max-width: 34ch;
 }
 
+.cw-services__intro p {
+  margin: 0;
+}
+
+.cw-services__intro p + p {
+  margin-top: .72rem;
+}
+
 /* ── Right Magazine Desk Stage ─────────────────────────────────────────────── */
 .cw-zine-stage {
   position: relative;

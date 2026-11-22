@@ -178,6 +178,29 @@ export interface LocalDiscoveryCollection {
   categories: LocalDiscoveryCategory[];
 }
 
+export interface StyleSubStorySection {
+  heading: string;
+  body: string;
+}
+
+export interface StylePerformanceScreenshot {
+  src: string;
+  alt: string;
+  caption: string;
+}
+
+export interface StylePerformanceRecord {
+  id: string;
+  sourceTitle: string;
+  badge: string;
+  accentColor: string;
+  stats: PlatformStat[];
+  screenshotSrc: string;
+  screenshotAlt: string;
+  screenshotCaption: string;
+  screenshots?: StylePerformanceScreenshot[];
+}
+
 export interface BeautyStyleSubProject {
   id: '01' | '02';
   slug: 'the-retro-perm' | 'beauty-review';
@@ -186,16 +209,17 @@ export interface BeautyStyleSubProject {
   fullTitle: string;
   categoryTag: string;
   formatTag: string;
+  platformBadge: string;
   subtitle: string;
   cardSummary: string;
-  coverStatus: string;
-  videoStatus: string;
-  overview: string;
-  myRole: string;
-  performanceMetricsLabels: string[];
-  performanceNote: string;
-  externalPlatformLabel: string;
-  externalStatusNote: string;
+  coverSrc: string;
+  coverAlt: string;
+  coverCaption: string;
+  coverAspect: 'portrait' | 'landscape';
+  storySections: StyleSubStorySection[];
+  performanceRecords: StylePerformanceRecord[];
+  performanceSectionNote?: string;
+  externalLinks: ExternalPlatformLink[];
   accentBg: string;
   accentPrimary: string;
 }
@@ -207,6 +231,58 @@ export interface BeautyPersonalStyleCollection {
   overviewSubtitle: string;
   overviewDescription: string;
   subProjects: BeautyStyleSubProject[];
+}
+
+export interface BrandStrategySnapshotItem {
+  value: string;
+  label: string;
+}
+
+export interface BrandStrategyRoleItem {
+  title: string;
+  description: string;
+}
+
+export interface BrandStrategyPillar {
+  number: string;
+  title: string;
+  focus: string;
+}
+
+export interface BrandExperienceVisual {
+  src: string;
+  alt: string;
+  caption: string;
+  pageLabel: string;
+}
+
+export interface BrandExperienceChapter {
+  id: string;
+  code: string;
+  title: string;
+  summary: string;
+  highlights?: string[];
+  layout: 'hero' | 'split' | 'paired';
+  visuals: BrandExperienceVisual[];
+}
+
+export interface BrandStrategyCaseStudy {
+  category: string;
+  title: string;
+  introParagraphs: string[];
+  snapshot: BrandStrategySnapshotItem[];
+  roles: BrandStrategyRoleItem[];
+  pillars: BrandStrategyPillar[];
+  websiteExperience: {
+    kicker: string;
+    heading: string;
+    description?: string;
+    chapters: BrandExperienceChapter[];
+  };
+  closing: {
+    heading: string;
+    body: string;
+  };
 }
 
 export interface WorkSkeletonProject {
@@ -241,6 +317,7 @@ export interface WorkSkeletonProject {
   detail?: RichWorkProjectDetail;
   collection?: LocalDiscoveryCollection;
   styleCollection?: BeautyPersonalStyleCollection;
+  brandCaseStudy?: BrandStrategyCaseStudy;
 }
 
 export const SELECTED_WORK_INTRO = {
@@ -679,6 +756,12 @@ export const WORK_SKELETON_PROJECTS: WorkSkeletonProject[] = [
     fullTitle: '03 — BEAUTY & PERSONAL STYLE',
     editionTag: 'ARCHIVE ISSUE 03',
     frameColor: '#B5A6F7', // Periwinkle Lavender Border
+    coverImage: '/assets/aistudio/cover_1_douyin_59c1132b.jpg',
+    coverCaption: {
+      title: 'BEAUTY & PERSONAL STYLE',
+      subtitle: 'BEAUTY · STYLE · SELF-EXPRESSION',
+      imagePosition: 'center 22%',
+    },
     coverArt: {
       bg: '#B89574',
       primary: '#F261A6',
@@ -692,7 +775,7 @@ export const WORK_SKELETON_PROJECTS: WorkSkeletonProject[] = [
       overviewTitle: 'BEAUTY & PERSONAL STYLE',
       overviewSubtitle: 'BEAUTY · STYLE · SELF-EXPRESSION',
       overviewDescription:
-        'A curated pairing of two independent short-form video projects focused on hair transformation, beauty evaluation, and personal style storytelling. Select either sub-project below to view its dedicated cover, video container, creative role, metrics, and platform link.',
+        'Two independent beauty and personal style projects — a Shanghai vintage salon experience and an unfiltered Mao Geping cream foundation review. Open either sub-project to view its dedicated cover, creative approach, separated performance screenshots, and original platform links.',
       subProjects: [
         {
           id: '01',
@@ -701,21 +784,86 @@ export const WORK_SKELETON_PROJECTS: WorkSkeletonProject[] = [
           title: 'THE RETRO PERM',
           fullTitle: '01 — THE RETRO PERM',
           categoryTag: 'HAIR & PERSONAL STYLE',
-          formatTag: 'SHORT-FORM VIDEO',
-          subtitle: 'Retro perm experience, visual transformation, and styling diary.',
+          formatTag: 'SHORT-FORM STORY',
+          platformBadge: 'Douyin · Xiaohongshu',
+          subtitle: 'An old-school Shanghai perm ritual turned into a visual story.',
           cardSummary:
-            'Independent video project documenting a vintage-inspired perm experience — preserving its dedicated cover, vertical video container, creative role, performance slot, and external post link.',
-          coverStatus: 'DEDICATED COVER SLOT · 01 THE RETRO PERM',
-          videoStatus: 'INDEPENDENT 9:16 VIDEO CONTAINER · AWAITING MP4 ASSET',
-          overview:
-            'Dedicated project overview slot for The Retro Perm — focused on hair transformation storytelling, salon atmosphere, and retro personal styling notes.',
-          myRole:
-            'Dedicated role container for concept development, on-camera experience, filming, editing, and publishing scope.',
-          performanceMetricsLabels: ['Views', 'Likes', 'Saves', 'Comments'],
-          performanceNote:
-            'Independent performance archive reserved for verified metrics and screenshot evidence once linked.',
-          externalPlatformLabel: 'EXTERNAL PLATFORM LINK · THE RETRO PERM',
-          externalStatusNote: 'Platform post URL slot reserved for this sub-project.',
+            'An unexpected discovery in Shanghai: a traditional hair salon still practising vintage perm techniques, shared as a personal story across Douyin and Xiaohongshu.',
+          coverSrc: '/assets/aistudio/cover_1_douyin_59c1132b.jpg',
+          coverAlt:
+            'The Retro Perm original Douyin cover featuring a vintage hood hair dryer in a traditional Shanghai salon',
+          coverCaption: 'Douyin Cover · 在老式理髮店燙黑人卷會翻車嗎？ (664K Views)',
+          coverAspect: 'portrait',
+          storySections: [
+            {
+              heading: 'Overview',
+              body: 'An unexpected discovery in Shanghai: a traditional hair salon still practising vintage perm techniques. I turned the experience into a personal story, exploring an old-school beauty ritual that is rarely seen today.',
+            },
+            {
+              heading: 'Creative Approach',
+              body: 'Rather than creating a conventional salon review, I built the story around curiosity, personal experience and visual contrast — introducing an old-fashioned perm technique to a contemporary audience.',
+            },
+            {
+              heading: 'My Role',
+              body: 'Independently handled concept development, creative direction, filming, on-camera presentation, editing and publishing.',
+            },
+          ],
+          performanceRecords: [
+            {
+              id: 'xhs',
+              sourceTitle: 'Xiaohongshu',
+              badge: '01 · PLATFORM RECORD',
+              accentColor: '#B8A8F8',
+              stats: [
+                { value: '504K', label: 'Views' },
+                { value: '9,339', label: 'Likes' },
+                { value: '3,044', label: 'Favourites' },
+                { value: '327', label: 'Comments' },
+                { value: '1,071', label: 'Shares' },
+              ],
+              screenshotSrc: '/assets/aistudio/IMG_5588_0079b36e.PNG',
+              screenshotAlt:
+                'The Retro Perm Xiaohongshu full engagement screenshot showing 504K views, 9,339 likes, 3,044 favourites, 327 comments, and 1,071 shares',
+              screenshotCaption: 'Xiaohongshu · 504K Views & Engagement Breakdown',
+            },
+            {
+              id: 'douyin',
+              sourceTitle: 'Douyin',
+              badge: '02 · PLATFORM RECORD',
+              accentColor: '#F261A6',
+              stats: [
+                { value: '664K', label: 'Views' },
+                { value: '30K', label: 'Likes' },
+                { value: '935', label: 'Comments' },
+                { value: '783', label: 'Saves' },
+              ],
+              screenshotSrc: '/assets/aistudio/cover_1_douyin_59c1132b.jpg',
+              screenshotAlt: 'The Retro Perm Douyin cover screenshot showing 664K views',
+              screenshotCaption: 'Douyin · Cover Screenshot (664K Views)',
+              screenshots: [
+                {
+                  src: '/assets/aistudio/cover_1_douyin_59c1132b.jpg',
+                  alt: 'The Retro Perm Douyin cover screenshot showing 664K views',
+                  caption: 'Douyin Cover · 664K Views',
+                },
+                {
+                  src: '/assets/aistudio/screenshot1_96404072.jpg',
+                  alt: 'The Retro Perm Douyin interaction screenshot showing 30K likes, 935 comments, and 783 saves',
+                  caption: 'Douyin Engagement · 30K Likes / 935 Comments / 783 Saves',
+                },
+              ],
+            },
+          ],
+          externalLinks: [
+            {
+              label: 'WATCH ON DOUYIN',
+              url: 'https://v.douyin.com/g-LQOFSLVfI/',
+            },
+            {
+              label: 'VIEW ON XIAOHONGSHU',
+              url: 'https://xhslink.cn/o/87D4voYbueE',
+            },
+          ],
           accentBg: '#F6E7F1',
           accentPrimary: '#F261A6',
         },
@@ -726,21 +874,71 @@ export const WORK_SKELETON_PROJECTS: WorkSkeletonProject[] = [
           title: 'BEAUTY REVIEW',
           fullTitle: '02 — BEAUTY REVIEW',
           categoryTag: 'MAKEUP & PRODUCT REVIEW',
-          formatTag: 'SHORT-FORM VIDEO',
-          subtitle: 'Cosmetics and beauty review spotlighting application, finish, and wear.',
+          formatTag: 'PRODUCT WEAR TEST',
+          platformBadge: 'Bilibili',
+          subtitle:
+            "Unfiltered review of Mao Geping's cream foundation — finish, application & wear test.",
           cardSummary:
-            'Independent beauty review video project featuring makeup testing and honest product impressions — retaining its own cover, video container, creative role, performance slot, and platform link.',
-          coverStatus: 'DEDICATED COVER SLOT · 02 BEAUTY REVIEW',
-          videoStatus: 'INDEPENDENT 9:16 VIDEO CONTAINER · AWAITING MP4 ASSET',
-          overview:
-            'Dedicated project overview slot for Beauty Review — highlighting product storytelling, visual shade checks, and candid beauty commentary.',
-          myRole:
-            'Dedicated role container for product selection, script framing, close-up filming, editing, and publishing.',
-          performanceMetricsLabels: ['Views', 'Likes', 'Saves', 'Comments'],
-          performanceNote:
-            'Independent performance archive reserved for verified metrics and screenshot evidence once linked.',
-          externalPlatformLabel: 'EXTERNAL PLATFORM LINK · BEAUTY REVIEW',
-          externalStatusNote: 'Platform post URL slot reserved for this sub-project.',
+            "An honest foundation review of Mao Geping's cream foundation focusing on real on-skin results, practical application techniques, and lasting wear on Bilibili.",
+          coverSrc: '/assets/aistudio/image_09f987e9.png',
+          coverAlt:
+            'Beauty Review Bilibili cover for Mao Geping cream foundation review showing 248K views and 687 danmaku',
+          coverCaption:
+            'Bilibili Cover · 毛戈平粉膏测评！无美颜无滤镜超真实！ (248K Views / 687 Danmaku)',
+          coverAspect: 'landscape',
+          storySections: [
+            {
+              heading: 'Overview',
+              body: "An honest foundation review of Mao Geping's cream foundation, focusing on real on-skin results rather than filters or overly polished product demonstrations.",
+            },
+            {
+              heading: 'The Review Approach',
+              body: 'I structured the review around three practical questions: how the foundation looks on the skin, how to apply it, and how well it lasts.',
+            },
+            {
+              heading: 'On-Skin Results',
+              body: "I demonstrated the actual finish and coverage on my own skin, allowing viewers to assess the product's real performance.",
+            },
+            {
+              heading: 'Application Techniques',
+              body: 'I shared practical makeup techniques to show viewers how to apply the foundation effectively.',
+            },
+            {
+              heading: 'Wear Test',
+              body: "I documented the foundation's lasting performance, giving viewers a more complete picture beyond the initial application.",
+            },
+            {
+              heading: 'My Role',
+              body: 'Independently handled product testing, content planning, filming, on-camera presentation, editing and publishing.',
+            },
+          ],
+          performanceRecords: [
+            {
+              id: 'bilibili',
+              sourceTitle: 'BILIBILI · PLATFORM PERFORMANCE',
+              badge: 'PLATFORM RECORD',
+              accentColor: '#F261A6',
+              stats: [
+                { value: '248K', label: 'Views' },
+                { value: '687', label: 'Danmaku' },
+                { value: '4,726', label: 'Likes' },
+                { value: '919', label: 'Coins' },
+                { value: '1,309', label: 'Favourites' },
+                { value: '434', label: 'Shares' },
+              ],
+              screenshotSrc: '/assets/aistudio/ScreenShot2_2c1aaa3b.png',
+              screenshotAlt:
+                'Original Bilibili playback screenshot showing 4,726 likes, 919 coins, 1,309 favourites, and 434 shares',
+              screenshotCaption:
+                'Bilibili Playback Page · 4,726 Likes / 919 Coins / 1,309 Favourites / 434 Shares',
+            },
+          ],
+          externalLinks: [
+            {
+              label: 'WATCH ON BILIBILI',
+              url: 'https://www.bilibili.com/video/BV1kE411F7J3/',
+            },
+          ],
           accentBg: '#EFEAFC',
           accentPrimary: '#B5A6F7',
         },
@@ -753,15 +951,153 @@ export const WORK_SKELETON_PROJECTS: WorkSkeletonProject[] = [
     label: 'BRAND STRATEGY · CREATIVE DIRECTION',
     coverTitle: 'WWJ COFFEE LAB',
     fullTitle: '04 — WWJ COFFEE LAB',
-    summarySubtitle: 'Brand strategy, visual identity framing, and creative direction archive.',
+    summarySubtitle: 'Brand content strategy and digital brand experience in Barcelona.',
     editionTag: 'ARCHIVE ISSUE 04',
     frameColor: '#9BCBF8', // Baby Sky-Blue Border
+    coverImage: '/assets/aistudio/ChatGPT_Image_Nov_20__2026__05_42_55_PM_c2c77fdf.png',
+    coverCaption: {
+      title: 'WWJ COFFEE LAB',
+      subtitle: 'BRAND STRATEGY · CREATIVE DIRECTION',
+      imagePosition: '78% center',
+    },
     coverArt: {
       bg: '#38342E',
       primary: '#F2DF98',
       secondary: '#9BCBF8',
       ink: '#FFF7E8',
       motif: 'halo',
+    },
+    brandCaseStudy: {
+      category: 'BRAND CONTENT STRATEGY',
+      title: 'WWJ COFFEE LAB — BUILDING A COFFEE BRAND IN BARCELONA',
+      introParagraphs: [
+        'A brand content strategy project for an independent specialty coffee brand in Barcelona. My work covered brand research, competitor analysis, platform-specific content planning and English website copywriting, helping shape a consistent brand narrative across digital touchpoints.',
+      ],
+      snapshot: [
+        { value: '2 Platforms', label: 'Instagram & Xiaohongshu' },
+        { value: '5', label: 'Content Pillars' },
+        { value: 'Barcelona', label: 'Brand Location' },
+        { value: 'Pre-launch', label: 'Project Stage' },
+      ],
+      roles: [
+        {
+          title: 'BRAND RESEARCH',
+          description:
+            "Brand positioning and competitor research to identify the brand's identity and content opportunities.",
+        },
+        {
+          title: 'CONTENT STRATEGY',
+          description:
+            'Developed distinct content directions for Instagram and Xiaohongshu.',
+        },
+        {
+          title: 'WEBSITE COPYWRITING',
+          description:
+            'Created English website copy for product pages and brand communication.',
+        },
+        {
+          title: 'BRAND COMMUNICATION DIRECTION',
+          description:
+            "Helped shape the brand's digital messaging, content hierarchy and information structure.",
+        },
+      ],
+      pillars: [
+        {
+          number: '01',
+          title: 'BRAND BUILDING',
+          focus: 'Brand identity & tone of voice.',
+        },
+        {
+          number: '02',
+          title: 'PRODUCT EXPERIMENTS',
+          focus: 'Coffee gear, brewing & product stories.',
+        },
+        {
+          number: '03',
+          title: 'COFFEE CULTURE IN BARCELONA',
+          focus: 'Local coffee scene & lifestyle.',
+        },
+        {
+          number: '04',
+          title: 'COMMUNITY',
+          focus: 'Workshops, tastings & shared experiences.',
+        },
+        {
+          number: '05',
+          title: 'VISUAL STORYTELLING',
+          focus: 'Editorial content & platform expression.',
+        },
+      ],
+      websiteExperience: {
+        kicker: 'WEBSITE CONTENT & BRAND COMMUNICATION',
+        heading: 'Digital Touchpoints & Brand Storytelling',
+        description:
+          'Translating the brand strategy into digital communication through website copywriting, content structure and product storytelling.',
+        chapters: [
+          {
+            id: 'homepage',
+            code: 'A · HOMEPAGE & BRAND POSITIONING',
+            title: 'Homepage & Brand Positioning',
+            summary:
+              'Establishing the brand narrative through clear positioning and product-led storytelling.',
+            layout: 'hero',
+            visuals: [
+              {
+                src: '/assets/aistudio/ChatGPT_Image_Nov_20__2026__05_42_55_PM_c2c77fdf.png',
+                alt: 'WWJ Coffee Lab homepage screenshot featuring the headline Coffee, from bean to brew and tabletop display of Comandante grinders, xBloom machine, and Hario brew gear',
+                caption:
+                  'WWJ Coffee Lab Homepage · "Coffee, from bean to brew" hero positioning',
+                pageLabel: 'HOMEPAGE · "COFFEE, FROM BEAN TO BREW"',
+              },
+            ],
+          },
+          {
+            id: 'product-experience',
+            code: 'B · PRODUCT EXPERIENCE',
+            title: 'Product Experience',
+            summary:
+              'Presenting coffee equipment through structured product pages and concise English copy.',
+            layout: 'split',
+            visuals: [
+              {
+                src: '/assets/aistudio/ChatGPT_Image_Nov_20__2026__05_43_03_PM_d41a2d16.png',
+                alt: 'WWJ Coffee Lab Coffee Machines page showing xBloom Studio Midnight Black (EU) with concise English copy and Barcelona shipping notes',
+                caption:
+                  'Coffee Machines · xBloom Studio — Midnight Black (EU)',
+                pageLabel: 'BREW GEAR · COFFEE MACHINES',
+              },
+            ],
+          },
+          {
+            id: 'workshops-community',
+            code: 'C · WORKSHOPS & BRAND COMMUNITY',
+            title: 'Workshops & Brand Community',
+            summary:
+              'Extending the brand beyond retail into brewing, roasting and hands-on experiences.',
+            layout: 'paired',
+            visuals: [
+              {
+                src: '/assets/aistudio/ChatGPT_Image_Nov_20__2026__05_43_10_PM_c9771e84.png',
+                alt: 'WWJ Coffee Lab Workshops page screenshot with headline LEARN. EXPERIMENT. SHARE. and hand-pouring coffee photography',
+                caption:
+                  'Workshops · "ON-SITE AT THE LAB — BARCELONA · LEARN. EXPERIMENT. SHARE."',
+                pageLabel: 'WORKSHOPS · ON-SITE AT THE LAB',
+              },
+              {
+                src: '/assets/aistudio/ChatGPT_Image_Nov_20__2026__05_43_16_PM_5c98dbf9.png',
+                alt: 'WWJ Coffee Lab Explore the Lab screenshot showcasing W · 01 Pour-Over Lab and W · 02 Roasting Lab cards',
+                caption:
+                  'Explore the Lab · W · 01 Pour-Over Lab & W · 02 Roasting Lab',
+                pageLabel: 'EXPLORE THE LAB · POUR-OVER & ROASTING',
+              },
+            ],
+          },
+        ],
+      },
+      closing: {
+        heading: 'STRATEGIC DIRECTION',
+        body: 'Building a clear brand identity and content foundation across digital platforms.',
+      },
     },
   },
 ];

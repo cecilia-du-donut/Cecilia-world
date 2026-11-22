@@ -6,11 +6,11 @@ interface WorkPolaroidItemProps {
   slotIndex: number;
   isActiveSpotlight: boolean;
   onSelect: () => void;
+  slotRef?: (el: HTMLDivElement | null) => void;
+  onHoverChange?: (hovered: boolean) => void;
 }
 
-const FOUR_RECORD_ANGLES = [-66, -22, 22, 66] as const;
-const FOUR_RECORD_SCALES = [0.91, 0.97, 0.97, 0.91] as const;
-const FOUR_RECORD_Z = [12, 15, 15, 12] as const;
+export const BASE_ORBIT_ANGLES = [-46, 46, 134, -134] as const;
 
 const SquareCoverArt: React.FC<{ project: WorkSkeletonProject }> = ({ project }) => {
   const { bg, primary, secondary, ink, motif } = project.coverArt;
@@ -131,30 +131,40 @@ export const WorkPolaroidItem: React.FC<WorkPolaroidItemProps> = ({
   slotIndex,
   isActiveSpotlight,
   onSelect,
+  slotRef,
+  onHoverChange,
 }) => {
-  // Balanced 4-record symmetric crescent across the upper vinyl semicircle (-66°, -22°, +22°, +66°)
   const safeSlot = Math.max(0, Math.min(3, slotIndex));
-  const angleDeg = FOUR_RECORD_ANGLES[safeSlot];
-  const scale = isActiveSpotlight ? 1.07 : FOUR_RECORD_SCALES[safeSlot];
-  const zIndex = isActiveSpotlight ? 20 : FOUR_RECORD_Z[safeSlot];
+  const initialRad = (BASE_ORBIT_ANGLES[safeSlot] * Math.PI) / 180;
+  const ox = Math.sin(initialRad);
+  const oy = -Math.cos(initialRad);
+  const scale = isActiveSpotlight ? 1.04 : 0.99;
 
   return (
     <div
+      ref={slotRef}
       className={`cw-arc-slot${isActiveSpotlight ? ' cw-arc-slot--active' : ''}`}
       style={
         {
-          zIndex,
-          '--cw-arc-angle': `${angleDeg}deg`,
+          zIndex: isActiveSpotlight ? 20 : 14,
+          '--cw-ox': ox.toFixed(5),
+          '--cw-oy': oy.toFixed(5),
           '--cw-arc-scale': String(scale),
+          '--cw-enter-delay': `${safeSlot * 75}ms`,
         } as React.CSSProperties
       }
     >
-      <button
-        type="button"
-        onClick={onSelect}
-        className="cw-arc-item"
-        aria-label={`Open ${project.fullTitle}`}
-      >
+      <div className="cw-arc-enter">
+        <button
+          type="button"
+          onClick={onSelect}
+          onMouseEnter={() => onHoverChange?.(true)}
+          onMouseLeave={() => onHoverChange?.(false)}
+          onFocus={() => onHoverChange?.(true)}
+          onBlur={() => onHoverChange?.(false)}
+          className="cw-arc-item"
+          aria-label={`Open ${project.fullTitle}`}
+        >
         {/* Bold Pink Index Number positioned cleanly to the left of each colored square */}
         <span className="cw-arc-item__num cw-mono" aria-hidden="true">
           {project.id}
@@ -200,7 +210,8 @@ export const WorkPolaroidItem: React.FC<WorkPolaroidItemProps> = ({
         <span className="cw-arc-item__label cw-arc-item__label--always">
           {project.label}
         </span>
-      </button>
+        </button>
+      </div>
     </div>
   );
 };
