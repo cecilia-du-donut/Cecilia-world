@@ -663,50 +663,31 @@
   container-type: inline-size;
 }
 
-/* Sticker patches over the bag-item artwork (lipstick logo / phone screen) */
+/* Frosted patch over the lipstick cap logo — colour-matched to the pink
+   acrylic so it reads as part of the artwork, not a cover-up sticker */
 .cw-bag-item__patch {
   position: absolute;
   pointer-events: none;
-  transition: transform 320ms cubic-bezier(.22, 1, .36, 1);
 }
 
-.cw-bag-item__patch--heart {
-  left: 39%;
-  top: 52%;
-  width: 28%;
-  aspect-ratio: 1;
-  transform: rotate(-6deg);
-  background: center / contain no-repeat
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 86C20 62 8 44 8 29 8 15 18 6 30 6c9 0 16 5 20 12 4-7 11-12 20-12 12 0 22 9 22 23 0 15-12 33-42 57z' fill='%23fff3e2' stroke='%23d81b74' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E");
-  filter: drop-shadow(0 3px 4px rgba(22, 4, 15, .3));
-}
-
-.cw-bag-item__patch--note {
-  left: 15%;
-  top: 29%;
-  width: 43%;
-  padding: 5% 2%;
-  transform: rotate(-9deg);
-  background: #fff3e2;
-  color: #7a103f;
-  font-family: 'Caveat', cursive;
-  font-size: 11cqw;
-  font-weight: 700;
-  line-height: 1.1;
-  text-align: center;
-  white-space: nowrap;
-  border-radius: 3px;
-  box-shadow: 0 3px 6px rgba(22, 4, 15, .35);
-}
-
-.cw-bag-item:hover .cw-bag-item__patch--heart,
-.cw-bag-item:focus-visible .cw-bag-item__patch--heart {
-  transform: scale(1.05) rotate(-6deg);
-}
-
-.cw-bag-item:hover .cw-bag-item__patch--note,
-.cw-bag-item:focus-visible .cw-bag-item__patch--note {
-  transform: scale(1.05) rotate(-9deg);
+.cw-bag-item__patch--frost {
+  /* Frosted band across the lower cap, angled with the cap so it looks
+     like a design detail of the tube rather than a sticker on top */
+  left: 38.5%;
+  top: 60%;
+  width: 35%;
+  aspect-ratio: 1.96;
+  transform: rotate(-16deg);
+  border-radius: 999px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, .38), rgba(255, 214, 228, .12) 45%, rgba(240, 140, 175, .22)),
+    rgba(246, 165, 192, .4);
+  border: 1px solid rgba(255, 255, 255, .45);
+  box-shadow:
+    inset 0 1px 6px rgba(255, 255, 255, .55),
+    inset 0 -6px 12px rgba(214, 92, 140, .18);
+  backdrop-filter: blur(7px) saturate(1.15);
+  -webkit-backdrop-filter: blur(7px) saturate(1.15);
 }
 
 .cw-world--bag-open .cw-bag-item__float {
