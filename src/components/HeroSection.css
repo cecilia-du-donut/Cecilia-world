@@ -618,6 +618,54 @@
 
 .cw-bag-item__float {
   display: block;
+  position: relative;
+  container-type: inline-size;
+}
+
+/* Sticker patches over the bag-item artwork (lipstick logo / phone screen) */
+.cw-bag-item__patch {
+  position: absolute;
+  pointer-events: none;
+  transition: transform 320ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.cw-bag-item__patch--heart {
+  left: 39%;
+  top: 52%;
+  width: 28%;
+  aspect-ratio: 1;
+  transform: rotate(-6deg);
+  background: center / contain no-repeat
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 86C20 62 8 44 8 29 8 15 18 6 30 6c9 0 16 5 20 12 4-7 11-12 20-12 12 0 22 9 22 23 0 15-12 33-42 57z' fill='%23fff3e2' stroke='%23d81b74' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E");
+  filter: drop-shadow(0 3px 4px rgba(22, 4, 15, .3));
+}
+
+.cw-bag-item__patch--note {
+  left: 15%;
+  top: 29%;
+  width: 43%;
+  padding: 5% 2%;
+  transform: rotate(-9deg);
+  background: #fff3e2;
+  color: #7a103f;
+  font-family: 'Caveat', cursive;
+  font-size: 11cqw;
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+  white-space: nowrap;
+  border-radius: 3px;
+  box-shadow: 0 3px 6px rgba(22, 4, 15, .35);
+}
+
+.cw-bag-item:hover .cw-bag-item__patch--heart,
+.cw-bag-item:focus-visible .cw-bag-item__patch--heart {
+  transform: scale(1.05) rotate(-6deg);
+}
+
+.cw-bag-item:hover .cw-bag-item__patch--note,
+.cw-bag-item:focus-visible .cw-bag-item__patch--note {
+  transform: scale(1.05) rotate(-9deg);
 }
 
 .cw-world--bag-open .cw-bag-item__float {
@@ -927,56 +975,87 @@
   }
 }
 
-/* Recruiter funnel: positioning line + direct actions over the collage */
+/* Recruiter funnel: torn-paper note pinned into the collage (bottom-left) */
 .cw-hero-cta {
   position: absolute;
   z-index: 20;
-  left: 50%;
-  bottom: clamp(.9rem, 2.6vh, 1.6rem);
-  transform: translateX(-50%);
-  width: min(94vw, 62rem);
-  padding: .72rem 1rem .82rem;
-  border: 1px solid rgba(72, 26, 52, .28);
-  border-radius: 1.15rem;
-  background: rgba(255, 247, 237, .92);
-  box-shadow: 0 14px 34px rgba(40, 8, 28, .3);
-  backdrop-filter: blur(6px);
-  text-align: center;
+  left: clamp(.8rem, 2.6vw, 2.4rem);
+  bottom: clamp(1rem, 3.4vh, 2.2rem);
+  width: min(35rem, 46vw);
+  padding: 1.05rem 1.35rem .95rem 1.5rem;
+  transform: rotate(-1.6deg);
+  text-align: left;
   color: #481a34;
+  filter: drop-shadow(0 12px 16px rgba(31, 7, 24, .38));
+}
+.cw-hero-cta::before {
+  position: absolute;
+  z-index: -1;
+  inset: -7% -3.5% -9% -3%;
+  content: '';
+  background: url('/assets/stickers/parchment.png') center / 100% 100% no-repeat;
+  transform: rotate(.7deg);
+}
+/* Polka washi tape pinning the note to the collage */
+.cw-hero-cta::after {
+  position: absolute;
+  top: -1.05rem;
+  left: 42%;
+  width: 6.2rem;
+  height: 1.7rem;
+  content: '';
+  background: url('/assets/stickers/tape-polka.svg') center / 100% 100% no-repeat;
+  transform: rotate(-7deg);
+  opacity: .95;
+  pointer-events: none;
 }
 .cw-hero-cta__line {
-  margin: 0 0 .55rem;
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: clamp(.82rem, 1.35vw, 1rem);
-  font-weight: 800;
-  letter-spacing: .01em;
-  line-height: 1.35;
+  margin: 0 0 .6rem;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(.98rem, 1.45vw, 1.22rem);
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  line-height: 1.32;
 }
-.cw-hero-cta__actions { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; }
+.cw-hero-cta__actions { display: flex; flex-wrap: wrap; gap: .55rem; }
 .cw-hero-cta__actions button,
 .cw-hero-cta__actions a {
-  padding: .48rem 1.05rem;
-  border: 1.5px solid #481a34;
-  border-radius: 999px;
-  background: #481a34;
-  color: #fff0d9;
+  padding: .34rem .85rem .4rem;
+  border: 0;
+  background: #f3b8c9;
+  color: #481a34;
   font-family: 'Space Mono', monospace;
-  font-size: .78rem;
+  font-size: .7rem;
   font-weight: 700;
-  letter-spacing: .06em;
+  letter-spacing: .05em;
   text-transform: uppercase;
   text-decoration: none;
   cursor: pointer;
+  clip-path: polygon(2% 12%, 14% 2%, 38% 7%, 63% 0%, 86% 6%, 99% 14%, 97% 52%, 100% 86%, 88% 97%, 60% 92%, 34% 100%, 12% 94%, 0% 84%, 3% 48%);
+  filter: drop-shadow(0 3px 4px rgba(31, 7, 24, .3));
+  transform: rotate(-1.2deg);
   transition: background 180ms ease, color 180ms ease, transform 180ms ease;
 }
+.cw-hero-cta__actions a { background: #fff0d9; transform: rotate(1.1deg); }
+.cw-hero-cta__actions button:last-child { transform: rotate(-.6deg); }
 .cw-hero-cta__actions button:hover,
-.cw-hero-cta__actions a:hover { background: #f000d8; border-color: #f000d8; color: #fff; transform: translateY(-1px); }
+.cw-hero-cta__actions a:hover { background: #481a34; color: #fff0d9; transform: rotate(0deg) translateY(-1px) scale(1.04); }
 .cw-hero-cta__actions button:focus-visible,
-.cw-hero-cta__actions a:focus-visible { outline: 2px solid #f000d8; outline-offset: 3px; }
+.cw-hero-cta__actions a:focus-visible { outline: 2px dashed #f000d8; outline-offset: 3px; }
+@media (max-width: 1100px) and (min-width: 761px) {
+  .cw-hero-cta { width: min(30rem, 52vw); }
+}
 @media (max-width: 760px) {
-  .cw-hero-cta { bottom: .7rem; padding: .62rem .7rem .72rem; }
-  .cw-hero-cta__line { font-size: .8rem; }
-  .cw-hero-cta__actions button, .cw-hero-cta__actions a { padding: .44rem .8rem; font-size: .72rem; }
+  .cw-hero-cta {
+    left: 50%;
+    bottom: .85rem;
+    width: min(92vw, 26rem);
+    padding: .95rem 1.05rem .85rem 1.15rem;
+    transform: translateX(-50%) rotate(-1.4deg);
+  }
+  .cw-hero-cta__line { font-size: 1rem; }
+  .cw-hero-cta__actions button, .cw-hero-cta__actions a { padding: .32rem .72rem .38rem; font-size: .66rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .cw-bag-art img { animation: none; }

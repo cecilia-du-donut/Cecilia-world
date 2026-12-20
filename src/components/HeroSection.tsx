@@ -504,6 +504,14 @@ function BagOpenStage({
                 className="cw-bag-item__img"
                 draggable={false}
               />
+              {item.bagItemKey === 'services' && (
+                <span className="cw-bag-item__patch cw-bag-item__patch--heart" aria-hidden="true" />
+              )}
+              {item.bagItemKey === 'contact' && (
+                <span className="cw-bag-item__patch cw-bag-item__patch--note" aria-hidden="true">
+                  Let&apos;s talk!
+                </span>
+              )}
             </span>
           </button>
         );
