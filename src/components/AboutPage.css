@@ -214,6 +214,44 @@
   filter: brightness(.45) sepia(.55) hue-rotate(-32deg) saturate(1.45);
 }
 
+/* Keyword sticker chips under the title */
+.cw-about__keyword-chips {
+  position: relative;
+  z-index: 5;
+  margin: 0 0 clamp(1.1rem, 2.6vh, 1.9rem);
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .55rem .7rem;
+  max-width: 56rem;
+}
+.cw-about__keyword-chip {
+  position: relative;
+  padding: .55em 1.05em .6em;
+  color: var(--burgundy);
+  font-size: clamp(.72rem, .95vw, .86rem);
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  filter: drop-shadow(0 3px 6px rgba(72, 26, 52, .16));
+}
+.cw-about__keyword-chip::before {
+  position: absolute;
+  z-index: -1;
+  inset: -8% -4% -10% -4%;
+  content: '';
+  background: url('/assets/stickers/parchment.png') center / 100% 100% no-repeat;
+}
+.cw-about__keyword-chip:nth-child(odd) { transform: rotate(-2deg); }
+.cw-about__keyword-chip:nth-child(even) { transform: rotate(1.8deg) translateY(.12rem); }
+.cw-about__keyword-chip:nth-child(even)::before {
+  background-image: url('/assets/stickers/parchment-pink.png');
+}
+.cw-about__keyword-chip:nth-child(3) { transform: rotate(-1deg) translateY(-.08rem); }
+
 /* ── 2. Three-Column Composition: Left Copy · Center Portrait · Right Copy ── */
 .cw-about__stage {
   position: relative;
@@ -383,30 +421,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: .85rem 1.5rem;
-}
-
-.cw-about__keywords-wrap {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: .8rem;
-}
-
-.cw-about__keywords-note {
-  font-size: 1.15rem;
-  color: var(--wine-muted);
-  letter-spacing: .02em;
-  transform: rotate(-3deg);
-}
-
-.cw-about__keywords {
-  margin: 0;
-  font-size: clamp(.65rem, .76vw, .74rem);
-  letter-spacing: .2em;
-  text-transform: uppercase;
-  color: rgba(72, 26, 52, .82);
 }
 
 .cw-about__next-link {
@@ -501,11 +517,16 @@
   .cw-about__footer {
     margin-top: 2.2rem;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
   }
-  .cw-about__keywords {
-    line-height: 1.7;
-    letter-spacing: .14em;
+  .cw-about__keyword-chips {
+    gap: .5rem .55rem;
+    margin-bottom: 1.4rem;
+  }
+  .cw-about__keyword-chip {
+    font-size: .68rem;
+    letter-spacing: .12em;
+    padding: .5em .85em .55em;
   }
 }
 

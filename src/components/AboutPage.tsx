@@ -95,6 +95,14 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
           </h1>
         </header>
 
+        <ul className="cw-about__keyword-chips" aria-label="Highlights">
+          <li className="cw-about__keyword-chip cw-mono">BARCELONA</li>
+          <li className="cw-about__keyword-chip cw-mono">EX-CHANEL</li>
+          <li className="cw-about__keyword-chip cw-mono">140K+ CREATOR</li>
+          <li className="cw-about__keyword-chip cw-mono">BRAND CONTENT</li>
+          <li className="cw-about__keyword-chip cw-mono">SOCIAL MEDIA</li>
+        </ul>
+
         <div className="cw-about__stage">
           <article className="cw-about__col cw-about__col--left" aria-labelledby="about-strategist-heading">
             <div className="cw-about__col-heading-wrap">
@@ -168,14 +176,6 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
       </div>
 
       <footer className="cw-about__footer">
-        <div className="cw-about__keywords-wrap">
-          <span className="cw-about__keywords-note cw-hand" aria-hidden="true">
-            notes:
-          </span>
-          <p className="cw-about__keywords cw-mono">
-            BARCELONA · EX-CHANEL · 140K+ CREATOR · BRAND CONTENT · SOCIAL MEDIA
-          </p>
-        </div>
         <div className="cw-about__ctas">
           <button type="button" onClick={() => onNavigate('/work')} className="cw-about__cta cw-mono">
             See my work
