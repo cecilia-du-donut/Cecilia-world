@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { RESUME_PDF_FILENAME, RESUME_PDF_PATH } from '../data/resume';
 import './AboutPage.css';
 
 interface AboutPageProps {
@@ -112,9 +113,14 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
             </div>
             <div className="cw-about__copy">
               <p>
-                With 10+ years of experience across luxury retail, advertising and technology, I
-                bring together brand thinking, marketing strategy and a deep understanding of
-                audiences.
+                I&apos;m a Barcelona-based brand content and social media specialist with 10+ years
+                across luxury retail (CHANEL, BURBERRY), advertising and independent content
+                creation.
+              </p>
+              <p>
+                I hold a master&apos;s in Tourism Business Management (CETT–University of
+                Barcelona, 2026) focused on digital marketing. Languages: Mandarin (native),
+                English (C1), Cantonese (fluent), Spanish (A2, learning).
               </p>
               <p>
                 I&apos;ve worked across different industries and markets, turning business objectives
@@ -152,8 +158,9 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
                 editing.
               </p>
               <p>
-                Whether developing a brand story, creating short-form video or exploring new digital
-                tools, I enjoy connecting creativity, culture and technology to make ideas happen.
+                As a Mandarin-speaking creator, I&apos;ve built a 140K+ following across
+                RED/Xiaohongshu, Douyin and Bilibili — helping European stories travel to Chinese
+                audiences, and Chinese brands feel at home in Europe.
               </p>
             </div>
           </article>
@@ -166,17 +173,28 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
             notes:
           </span>
           <p className="cw-about__keywords cw-mono">
-            BARCELONA · BRAND STRATEGY · CONTENT · DIGITAL · CREATIVE
+            BARCELONA · EX-CHANEL · 140K+ CREATOR · BRAND CONTENT · SOCIAL MEDIA
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => onNavigate('/services')}
-          className="cw-about__next-link cw-mono"
-        >
-          <span>NEXT: 02 — SERVICES</span>
-          <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-        </button>
+        <div className="cw-about__ctas">
+          <button type="button" onClick={() => onNavigate('/work')} className="cw-about__cta cw-mono">
+            See my work
+          </button>
+          <a href={RESUME_PDF_PATH} download={RESUME_PDF_FILENAME} className="cw-about__cta cw-mono">
+            Download CV
+          </a>
+          <button type="button" onClick={() => onNavigate('/contact')} className="cw-about__cta cw-mono">
+            Get in touch
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('/services')}
+            className="cw-about__next-link cw-mono"
+          >
+            <span>NEXT: 02 — SERVICES</span>
+            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+        </div>
       </footer>
     </section>
   );

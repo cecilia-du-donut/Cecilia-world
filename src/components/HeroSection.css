@@ -256,7 +256,6 @@
 /* Back-layer enlarged parchment sheet framing the portrait triad without extending into the bag area */
 .cw-deco--parchment-ground { z-index: 1; top: 10%; left: 3.4%; width: 54.5%; height: 86%; object-fit: fill; transform: rotate(-2deg); opacity: .92; filter: drop-shadow(0 14px 20px rgba(24, 5, 16, .38)); }
 .cw-deco--parchment-bag { z-index: 0; top: 45%; right: 3%; width: 25%; transform: rotate(-7deg); opacity: .82; filter: drop-shadow(0 10px 14px rgba(24, 5, 16, .3)); }
-.cw-deco--young { z-index: 1; bottom: 0%; left: 1.5%; width: 13%; transform: rotate(-8deg); opacity: .88; filter: drop-shadow(0 6px 10px rgba(24, 5, 16, .28)); }
 .cw-deco--polka-center { z-index: 3; bottom: 17.5%; left: 54.5%; width: 11.2%; transform: rotate(-18deg); opacity: .94; filter: drop-shadow(0 7px 11px rgba(24, 5, 16, .34)); }
 
 /* Front-layer cutouts + torn Morandi leopard & cream polka-dot adhesive tapes + transition lines */
@@ -325,7 +324,6 @@
   .cw-decorations-host--mobile .cw-deco--parchment-ground { top: 14%; left: 1.5%; width: 91%; height: 43%; bottom: auto; object-fit: fill; transform: rotate(-1.5deg); }
   .cw-decorations-host--mobile .cw-deco--eye { top: 18%; left: -3%; width: 20%; }
   .cw-decorations-host--mobile .cw-deco--pink-star { top: 31%; left: -1%; width: 10.5%; }
-  .cw-decorations-host--mobile .cw-deco--young { top: 43%; left: -2%; width: 22%; bottom: auto; }
   .cw-decorations-host--mobile .cw-deco--butterfly { top: -1%; right: 29%; width: calc(18% - 14px); }
   .cw-decorations-host--mobile .cw-deco--lines-lime { top: 18.5%; left: 41%; width: 16%; }
   .cw-decorations-host--mobile .cw-deco--lines-bridge-upper { top: 30%; right: 4%; left: auto; width: 34%; }
@@ -927,4 +925,59 @@
     transition-duration: .01ms;
     transition-delay: 0ms;
   }
+}
+
+/* Recruiter funnel: positioning line + direct actions over the collage */
+.cw-hero-cta {
+  position: absolute;
+  z-index: 20;
+  left: 50%;
+  bottom: clamp(.9rem, 2.6vh, 1.6rem);
+  transform: translateX(-50%);
+  width: min(94vw, 62rem);
+  padding: .72rem 1rem .82rem;
+  border: 1px solid rgba(72, 26, 52, .28);
+  border-radius: 1.15rem;
+  background: rgba(255, 247, 237, .92);
+  box-shadow: 0 14px 34px rgba(40, 8, 28, .3);
+  backdrop-filter: blur(6px);
+  text-align: center;
+  color: #481a34;
+}
+.cw-hero-cta__line {
+  margin: 0 0 .55rem;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: clamp(.82rem, 1.35vw, 1rem);
+  font-weight: 800;
+  letter-spacing: .01em;
+  line-height: 1.35;
+}
+.cw-hero-cta__actions { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; }
+.cw-hero-cta__actions button,
+.cw-hero-cta__actions a {
+  padding: .48rem 1.05rem;
+  border: 1.5px solid #481a34;
+  border-radius: 999px;
+  background: #481a34;
+  color: #fff0d9;
+  font-family: 'Space Mono', monospace;
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease, transform 180ms ease;
+}
+.cw-hero-cta__actions button:hover,
+.cw-hero-cta__actions a:hover { background: #f000d8; border-color: #f000d8; color: #fff; transform: translateY(-1px); }
+.cw-hero-cta__actions button:focus-visible,
+.cw-hero-cta__actions a:focus-visible { outline: 2px solid #f000d8; outline-offset: 3px; }
+@media (max-width: 760px) {
+  .cw-hero-cta { bottom: .7rem; padding: .62rem .7rem .72rem; }
+  .cw-hero-cta__line { font-size: .8rem; }
+  .cw-hero-cta__actions button, .cw-hero-cta__actions a { padding: .44rem .8rem; font-size: .72rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cw-bag-art img { animation: none; }
 }

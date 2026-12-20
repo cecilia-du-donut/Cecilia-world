@@ -518,3 +518,20 @@
     transition-duration: .01ms;
   }
 }
+
+.cw-about__ctas { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+.cw-about__cta {
+  padding: .5rem 1rem;
+  border: 1.5px solid var(--burgundy);
+  border-radius: 999px;
+  background: var(--burgundy);
+  color: #fff0d9;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 180ms ease, border-color 180ms ease;
+}
+.cw-about__cta:hover, .cw-about__cta:focus-visible { background: #cf009e; border-color: #cf009e; color: #fff; }

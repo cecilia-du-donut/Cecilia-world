@@ -178,7 +178,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
             </h1>
 
             <p className="cw-y2k-subline">
-              Got a project in mind? Let&apos;s make something happen.
+              Open to brand content, social media and creator partnership roles in Barcelona, remote Europe and London.
             </p>
 
             {/* Interactive Y2K Contact Tags */}
@@ -258,7 +258,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
 
             <div className="cw-y2k-meta-line">
               <MapPin className="w-3.5 h-3.5 text-[#FFB5E2]" />
-              <span>BARCELONA, SPAIN · OPEN FOR CREATIVE &amp; BRAND COLLABS</span>
+              <span>BARCELONA, SPAIN · REMOTE EUROPE · LONDON</span>
             </div>
           </div>
 

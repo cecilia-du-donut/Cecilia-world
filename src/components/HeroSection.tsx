@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { MENU_ITEMS } from '../data/menuItems';
+import { RESUME_PDF_FILENAME, RESUME_PDF_PATH } from '../data/resume';
 import './HeroSection.css';
 
 interface HeroSectionProps {
@@ -36,7 +37,6 @@ const decorations = [
   // Back-layer enlarged parchment sheet behind the portrait triad & supporting clippings
   { file: 'parchment.png', className: 'cw-deco--parchment-ground', layer: 'back' },
   { file: 'parchment-pink.png', className: 'cw-deco--parchment-bag', layer: 'back' },
-  { file: 'young-beautiful.png', className: 'cw-deco--young', layer: 'back' },
 
   // Front-layer transparent cutouts, torn leopard/polka adhesive tapes & editorial transition line marks
   { file: 'halftone-eye.png', className: 'cw-deco--eye', layer: 'front' },
@@ -559,6 +559,25 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         <Portraits mobile />
         <BagCollage mobile isBagOpen={isBagOpen} onOpenBag={onOpenBag} />
       </div>
+      {!isBagOpen && (
+        <div className="cw-hero-cta" aria-label="Cecilia Du — role and quick links">
+          <p className="cw-hero-cta__line">
+            Brand Content &amp; Social Media Specialist | Mandarin Creator 140K+ (RED · Douyin ·
+            Bilibili) | ex-CHANEL | Barcelona
+          </p>
+          <div className="cw-hero-cta__actions">
+            <button type="button" onClick={() => onNavigate('/work')}>
+              Selected Work
+            </button>
+            <a href={RESUME_PDF_PATH} download={RESUME_PDF_FILENAME}>
+              Download CV
+            </a>
+            <button type="button" onClick={() => onNavigate('/contact')}>
+              Contact
+            </button>
+          </div>
+        </div>
+      )}
       <BagOpenStage
         isBagOpen={isBagOpen}
         onCloseBag={onCloseBag}

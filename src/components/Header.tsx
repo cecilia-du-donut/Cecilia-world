@@ -6,10 +6,12 @@ interface HeaderProps {
 }
 
 export const Header: React.FC<HeaderProps> = ({ onOpenMenu, isLightBackdrop = false }) => {
-  const wordmarkColor = isLightBackdrop ? 'text-[#481A34]' : 'text-[#FFF0D9]';
+  const wordmarkColor = isLightBackdrop
+    ? 'text-[#481A34]'
+    : 'text-[#FFF0D9] bg-[#2A0E20]/45 backdrop-blur-sm rounded-full px-3 py-1.5 shadow-[0_2px_10px_rgba(20,4,16,0.35)]';
   const menuBtnColors = isLightBackdrop
     ? 'text-[#481A34] border-[#481A34]/45 hover:border-[#F000D8] hover:text-[#F000D8]'
-    : 'text-[#FFF0D9] border-[#FFF0D9]/55';
+    : 'text-[#FFF0D9] border-[#FFF0D9]/70 bg-[#2A0E20]/45 backdrop-blur-sm shadow-[0_2px_10px_rgba(20,4,16,0.35)]';
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-5 py-4 sm:px-8 md:px-10 md:py-5 bg-transparent pointer-events-none">
