@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { MENU_ITEMS } from '../data/menuItems';
-import { RESUME_PDF_FILENAME, RESUME_PDF_PATH } from '../data/resume';
 import './HeroSection.css';
 
 interface HeroSectionProps {
@@ -138,6 +137,7 @@ function NamePaper() {
         <span className="cw-name-paper__cecilia cw-serif">CECILIA</span>
         <span className="cw-name-paper__du cw-serif">DU</span>
       </h1>
+      <p className="cw-name-paper__role cw-serif">Brand Content &amp; Social Media Specialist</p>
     </div>
   );
 }
@@ -567,25 +567,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         <Portraits mobile />
         <BagCollage mobile isBagOpen={isBagOpen} onOpenBag={onOpenBag} />
       </div>
-      {!isBagOpen && (
-        <div className="cw-hero-cta" aria-label="Cecilia Du — role and quick links">
-          <p className="cw-hero-cta__line">
-            Brand Content &amp; Social Media Specialist | Mandarin Creator 140K+ (RED · Douyin ·
-            Bilibili) | ex-CHANEL | Barcelona
-          </p>
-          <div className="cw-hero-cta__actions">
-            <button type="button" onClick={() => onNavigate('/work')}>
-              Selected Work
-            </button>
-            <a href={RESUME_PDF_PATH} download={RESUME_PDF_FILENAME}>
-              Download CV
-            </a>
-            <button type="button" onClick={() => onNavigate('/contact')}>
-              Contact
-            </button>
-          </div>
-        </div>
-      )}
       <BagOpenStage
         isBagOpen={isBagOpen}
         onCloseBag={onCloseBag}
