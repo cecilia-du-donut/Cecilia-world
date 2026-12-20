@@ -138,6 +138,46 @@
   background: url('/assets/stickers/parchment-pink.png') center / 100% 100% no-repeat;
 }
 
+/* Small torn-paper role label tucked beside/under the name, same scrapbook language */
+.cw-name-paper__role {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% + .7rem);
+  left: 5%;
+  margin: 0;
+  padding: .34em .85em .42em .8em;
+  color: var(--burgundy);
+  font-size: clamp(.82rem, 1.15vw, 1.02rem);
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  line-height: 1.15;
+  white-space: nowrap;
+  text-shadow: 0 1px 0 rgba(255, 234, 242, .32);
+  filter: drop-shadow(0 7px 9px rgba(32, 7, 22, .34));
+  transform: rotate(1.8deg);
+}
+.cw-name-paper__role::before {
+  position: absolute;
+  z-index: -1;
+  inset: -16% -4% -20% -4%;
+  content: '';
+  background: url('/assets/stickers/parchment-pink.png') center / 100% 100% no-repeat;
+  transform: rotate(-.8deg);
+}
+.cw-name-paper__role::after {
+  position: absolute;
+  top: -.62rem;
+  left: 38%;
+  width: 3.4rem;
+  height: .95rem;
+  content: '';
+  background: url('/assets/stickers/tape-polka.svg') center / 100% 100% no-repeat;
+  transform: rotate(-6deg);
+  opacity: .95;
+  pointer-events: none;
+}
+
 /* Portrait triad: collectively shifted ~0.5cm right and enlarged ~0.3cm */
 .cw-portraits { position: absolute; z-index: 4; inset: 0 auto 0 19px; width: 69%; height: 100%; }
 
@@ -256,7 +296,6 @@
 /* Back-layer enlarged parchment sheet framing the portrait triad without extending into the bag area */
 .cw-deco--parchment-ground { z-index: 1; top: 10%; left: 3.4%; width: 54.5%; height: 86%; object-fit: fill; transform: rotate(-2deg); opacity: .92; filter: drop-shadow(0 14px 20px rgba(24, 5, 16, .38)); }
 .cw-deco--parchment-bag { z-index: 0; top: 45%; right: 3%; width: 25%; transform: rotate(-7deg); opacity: .82; filter: drop-shadow(0 10px 14px rgba(24, 5, 16, .3)); }
-.cw-deco--young { z-index: 1; bottom: 0%; left: 1.5%; width: 13%; transform: rotate(-8deg); opacity: .88; filter: drop-shadow(0 6px 10px rgba(24, 5, 16, .28)); }
 .cw-deco--polka-center { z-index: 3; bottom: 17.5%; left: 54.5%; width: 11.2%; transform: rotate(-18deg); opacity: .94; filter: drop-shadow(0 7px 11px rgba(24, 5, 16, .34)); }
 
 /* Front-layer cutouts + torn Morandi leopard & cream polka-dot adhesive tapes + transition lines */
@@ -308,6 +347,7 @@
   .cw-world__mobile .cw-name-paper { position: relative; top: auto; left: auto; width: fit-content; max-width: 94%; margin: 0 0 1.6rem .2rem; transform: rotate(-3.5deg); }
   .cw-world__mobile .cw-name-paper__cecilia { font-size: clamp(2.45rem, 9.4vw, 3.7rem); }
   .cw-world__mobile .cw-name-paper__du { top: 38%; left: 96%; font-size: clamp(2.2rem, 8.2vw, 3.25rem); }
+  .cw-world__mobile .cw-name-paper__role { top: calc(100% + .55rem); left: 3%; font-size: clamp(.74rem, 3.4vw, .88rem); }
 
   .cw-portraits--mobile { position: relative; top: -57px; left: auto; width: 100%; max-width: 28.5rem; margin: 0 auto; height: clamp(23.5rem, 104vw, 31rem); }
   .cw-portraits--mobile .cw-person-slot--orange { z-index: 4; left: -5%; top: 12%; height: 90%; filter: url(#cutout-sticker-orange); }
@@ -325,7 +365,6 @@
   .cw-decorations-host--mobile .cw-deco--parchment-ground { top: 14%; left: 1.5%; width: 91%; height: 43%; bottom: auto; object-fit: fill; transform: rotate(-1.5deg); }
   .cw-decorations-host--mobile .cw-deco--eye { top: 18%; left: -3%; width: 20%; }
   .cw-decorations-host--mobile .cw-deco--pink-star { top: 31%; left: -1%; width: 10.5%; }
-  .cw-decorations-host--mobile .cw-deco--young { top: 43%; left: -2%; width: 22%; bottom: auto; }
   .cw-decorations-host--mobile .cw-deco--butterfly { top: -1%; right: 29%; width: calc(18% - 14px); }
   .cw-decorations-host--mobile .cw-deco--lines-lime { top: 18.5%; left: 41%; width: 16%; }
   .cw-decorations-host--mobile .cw-deco--lines-bridge-upper { top: 30%; right: 4%; left: auto; width: 34%; }
@@ -620,6 +659,35 @@
 
 .cw-bag-item__float {
   display: block;
+  position: relative;
+  container-type: inline-size;
+}
+
+/* Frosted patch over the lipstick cap logo — colour-matched to the pink
+   acrylic so it reads as part of the artwork, not a cover-up sticker */
+.cw-bag-item__patch {
+  position: absolute;
+  pointer-events: none;
+}
+
+.cw-bag-item__patch--frost {
+  /* Frosted band across the lower cap, angled with the cap so it looks
+     like a design detail of the tube rather than a sticker on top */
+  left: 38.5%;
+  top: 60%;
+  width: 35%;
+  aspect-ratio: 1.96;
+  transform: rotate(-16deg);
+  border-radius: 999px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, .38), rgba(255, 214, 228, .12) 45%, rgba(240, 140, 175, .22)),
+    rgba(246, 165, 192, .4);
+  border: 1px solid rgba(255, 255, 255, .45);
+  box-shadow:
+    inset 0 1px 6px rgba(255, 255, 255, .55),
+    inset 0 -6px 12px rgba(214, 92, 140, .18);
+  backdrop-filter: blur(7px) saturate(1.15);
+  -webkit-backdrop-filter: blur(7px) saturate(1.15);
 }
 
 .cw-world--bag-open .cw-bag-item__float {
@@ -927,4 +995,8 @@
     transition-duration: .01ms;
     transition-delay: 0ms;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cw-bag-art img { animation: none; }
 }

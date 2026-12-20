@@ -323,7 +323,8 @@ export interface WorkSkeletonProject {
 export const SELECTED_WORK_INTRO = {
   titlePrimary: 'SELECTED WORK',
   titleSecondary: 'THE CREATIVE ARCHIVE',
-  subtitle: 'A collection of ideas, stories and experiments.',
+  subtitle:
+    'Four stories, one creative practice. Platforms: Xiaohongshu/RED (lifestyle & discovery), Douyin (China’s TikTok), Bilibili (long-form video). Chinese metrics translated — 万 = 10K, so 66.4万 ≈ 664K views.',
 };
 
 export const WORK_SKELETON_PROJECTS: WorkSkeletonProject[] = [
@@ -707,14 +708,14 @@ export const WORK_SKELETON_PROJECTS: WorkSkeletonProject[] = [
           name: 'Douyin',
           accentColor: '#F261A6',
           stats: [
-            { value: '3.54M', label: 'Views' },
+            { value: '3.66M', label: 'Views' },
             { value: '95K', label: 'Likes' },
             { value: '3,193', label: 'Comments' },
             { value: '4,425', label: 'Saves' },
           ],
           screenshotSrc: '/assets/aistudio/screenshots_douyin_00ff7cbe.jpg',
           screenshotAlt: 'Douyin original post performance and comments screenshot',
-          screenshotCaption: 'Douyin · 3.54M Views & Audience Comments',
+          screenshotCaption: 'Douyin (China’s TikTok) · 3.66M Views (366.1万) & Audience Comments',
         },
         {
           id: 'xiaohongshu',
@@ -729,7 +730,7 @@ export const WORK_SKELETON_PROJECTS: WorkSkeletonProject[] = [
           ],
           screenshotSrc: '/assets/aistudio/scrennshot_xiaohongshu_2f5bff8d.PNG',
           screenshotAlt: 'Xiaohongshu original post analytics screenshot',
-          screenshotCaption: 'Xiaohongshu · 231K Views & Engagement Breakdown',
+          screenshotCaption: 'Xiaohongshu/RED · 231K Views (23.1万) & Engagement Breakdown',
         },
       ],
       audienceResponse: {
@@ -792,7 +793,7 @@ export const WORK_SKELETON_PROJECTS: WorkSkeletonProject[] = [
           coverSrc: '/assets/aistudio/cover_1_douyin_59c1132b.jpg',
           coverAlt:
             'The Retro Perm original Douyin cover featuring a vintage hood hair dryer in a traditional Shanghai salon',
-          coverCaption: 'Douyin Cover · 在老式理髮店燙黑人卷會翻車嗎？ (664K Views)',
+          coverCaption: 'Douyin Cover · 在老式理髮店燙黑人卷會翻車嗎？ (66.4万 ≈ 664K Views)',
           coverAspect: 'portrait',
           storySections: [
             {
@@ -824,7 +825,7 @@ export const WORK_SKELETON_PROJECTS: WorkSkeletonProject[] = [
               screenshotSrc: '/assets/aistudio/IMG_5588_0079b36e.PNG',
               screenshotAlt:
                 'The Retro Perm Xiaohongshu full engagement screenshot showing 504K views, 9,339 likes, 3,044 favourites, 327 comments, and 1,071 shares',
-              screenshotCaption: 'Xiaohongshu · 504K Views & Engagement Breakdown',
+              screenshotCaption: 'Xiaohongshu/RED · 504K Views (50.4万) & Engagement Breakdown',
             },
             {
               id: 'douyin',
@@ -839,7 +840,7 @@ export const WORK_SKELETON_PROJECTS: WorkSkeletonProject[] = [
               ],
               screenshotSrc: '/assets/aistudio/cover_1_douyin_59c1132b.jpg',
               screenshotAlt: 'The Retro Perm Douyin cover screenshot showing 664K views',
-              screenshotCaption: 'Douyin · Cover Screenshot (664K Views)',
+              screenshotCaption: 'Douyin · Cover Screenshot (66.4万 ≈ 664K Views)',
               screenshots: [
                 {
                   src: '/assets/aistudio/cover_1_douyin_59c1132b.jpg',
@@ -884,7 +885,7 @@ export const WORK_SKELETON_PROJECTS: WorkSkeletonProject[] = [
           coverAlt:
             'Beauty Review Bilibili cover for Mao Geping cream foundation review showing 248K views and 687 danmaku',
           coverCaption:
-            'Bilibili Cover · 毛戈平粉膏测评！无美颜无滤镜超真实！ (248K Views / 687 Danmaku)',
+            'Bilibili Cover · 毛戈平粉膏测评！无美颜无滤镜超真实！ (24.8万 ≈ 248K Views / 687 Danmaku — live comments)',
           coverAspect: 'landscape',
           storySections: [
             {

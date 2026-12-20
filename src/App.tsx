@@ -51,6 +51,55 @@ export default function App() {
     route.path === '/experience' || route.path === '/cv' || route.path === '/resume';
   const activeSection = findMenuItemByPath(route.path);
 
+  useEffect(() => {
+    const pageMeta: Record<string, { title: string; description: string }> = {
+      '/': {
+        title: "Cecilia Du — Brand Content & Social Media Specialist | Barcelona",
+        description:
+          'Barcelona-based brand content and social media specialist, ex-CHANEL, Mandarin creator with 140K+ followers across RED, Douyin and Bilibili.',
+      },
+      '/about': {
+        title: 'About — Cecilia Du | Brand Content & Social Media, Barcelona',
+        description:
+          '10+ years across CHANEL, BURBERRY, advertising and content creation. Mandarin-speaking creator, 140K+ followers, based in Barcelona.',
+      },
+      '/services': {
+        title: 'Services — Cecilia Du | Social Media, Content & Creator Partnerships',
+        description:
+          'Social media and content creation, brand storytelling, creator partnerships and content strategy. Open to permanent and contract roles.',
+      },
+      '/work': {
+        title: 'Selected Work — Cecilia Du | Content Case Studies & Results',
+        description:
+          'Selected content work with results: 3.66M Douyin views, Barcelona local discovery, beauty and lifestyle creator content, brand strategy.',
+      },
+      '/experience': {
+        title: 'Experience / CV — Cecilia Du',
+        description:
+          'Career timeline: CHANEL, BURBERRY, agency creative strategy and independent content creation, plus CETT-UB master’s (2026). Download CV.',
+      },
+      '/canvas': {
+        title: 'Personal Canvas — Cecilia Du',
+        description:
+          'Personal Canvas: a bilingual, interactive career strategy workbook by Cecilia Du.',
+      },
+      '/contact': {
+        title: 'Contact — Cecilia Du | Barcelona, Remote Europe, London',
+        description:
+          'Open to brand content, social media and creator partnership roles in Barcelona, remote Europe and London. Email and LinkedIn.',
+      },
+    };
+    const meta = pageMeta[route.path] ?? pageMeta['/'];
+    document.title = meta.title;
+    const setMeta = (selector: string, content: string) => {
+      const el = document.head.querySelector(selector);
+      if (el) el.setAttribute('content', content);
+    };
+    setMeta('meta[name="description"]', meta.description);
+    setMeta('meta[property="og:title"]', meta.title);
+    setMeta('meta[property="og:description"]', meta.description);
+  }, [route.path]);
+
   return (
     <div className="min-h-screen bg-[#F3EEDF] text-[#171717] relative selection:bg-[#F000D8] selection:text-white">
       {/* Editorial Header */}

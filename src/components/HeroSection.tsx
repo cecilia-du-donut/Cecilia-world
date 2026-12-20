@@ -36,7 +36,6 @@ const decorations = [
   // Back-layer enlarged parchment sheet behind the portrait triad & supporting clippings
   { file: 'parchment.png', className: 'cw-deco--parchment-ground', layer: 'back' },
   { file: 'parchment-pink.png', className: 'cw-deco--parchment-bag', layer: 'back' },
-  { file: 'young-beautiful.png', className: 'cw-deco--young', layer: 'back' },
 
   // Front-layer transparent cutouts, torn leopard/polka adhesive tapes & editorial transition line marks
   { file: 'halftone-eye.png', className: 'cw-deco--eye', layer: 'front' },
@@ -138,6 +137,7 @@ function NamePaper() {
         <span className="cw-name-paper__cecilia cw-serif">CECILIA</span>
         <span className="cw-name-paper__du cw-serif">DU</span>
       </h1>
+      <p className="cw-name-paper__role cw-serif">Brand Content &amp; Social Media Specialist</p>
     </div>
   );
 }
@@ -504,6 +504,9 @@ function BagOpenStage({
                 className="cw-bag-item__img"
                 draggable={false}
               />
+              {item.bagItemKey === 'services' && (
+                <span className="cw-bag-item__patch cw-bag-item__patch--frost" aria-hidden="true" />
+              )}
             </span>
           </button>
         );

@@ -23,7 +23,8 @@ const SERVICE_LEFT_HEADLINE = 'What I can bring to your brand.';
 
 const SERVICE_LEFT_PARAGRAPHS = [
   'From defining your brand direction to creating content that connects with your audience, I help turn marketing objectives into clear ideas and tangible outcomes.',
-  'Explore the services below to see how I can support your brand, from strategy and planning to creative execution.',
+  'Flip through the magazine to see how I can support your brand, from strategy and planning to creative execution.',
+  "I'm currently open to permanent and contract roles in brand content, social media and creator partnerships — and select freelance projects.",
 ];
 
 const SERVICE_HEADLINE =
@@ -247,7 +248,7 @@ const renderRightPage = (
         <div className="cw-zine-editorial">
           <div className="cw-zine-editorial__content">
             <span className="cw-zine-editorial__kicker cw-mono">
-              {`ISSUE 02 · PILLAR ${service.id}`}
+              {`ISSUE ${service.id} · PILLAR ${service.id}`}
             </span>
             <h2 className="cw-zine-editorial__title">{service.title}</h2>
             <p className="cw-zine-editorial__tagline">{service.tagline}</p>

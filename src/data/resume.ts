@@ -128,7 +128,7 @@ export const RESUME_EXPERIENCE: ResumeExperienceItem[] = [
     role: 'End-to-End Short-Form Video & Storytelling',
     period: '2019 – Present',
     location: 'China & Barcelona',
-    platforms: 'Xiaohongshu · Douyin · Bilibili · Weibo',
+    platforms: 'Xiaohongshu/RED · Douyin · Bilibili · Weibo',
     cardTheme: 'blush-torn',
     bullets: [
       'Built a cross-platform audience of 140K+ followers through fashion, beauty, travel, lifestyle, and culture content.',
@@ -136,7 +136,7 @@ export const RESUME_EXPERIENCE: ResumeExperienceItem[] = [
       'Created a practical Barcelona rental-guide video, generating 16K+ views, 266 saves, and 183 shares.',
     ],
     subBullets: [
-      '3.35M views on Douyin (Hunan dialect x Spanish content).',
+      '3.66M views on Douyin (Hunan dialect x Spanish content).',
       '660K views on Douyin & 504K views on Xiaohongshu for a vintage Shanghai hair-salon story.',
       '248K views on Bilibili for an in-depth beauty product review.',
     ],
@@ -145,7 +145,7 @@ export const RESUME_EXPERIENCE: ResumeExperienceItem[] = [
 
 export const RESUME_MILESTONE_STATS: ResumeMilestoneStat[] = [
   { figure: '140K+', context: 'cross-platform followers' },
-  { figure: '3.35M', context: 'Douyin views · Hunan dialect × Spanish' },
+  { figure: '3.66M', context: 'Douyin views · Hunan dialect × Spanish' },
   { figure: '660K', context: 'Douyin views · Vintage Shanghai salon' },
   { figure: '504K', context: 'Xiaohongshu views · Vintage Shanghai salon' },
   { figure: '248K', context: 'Bilibili views · Beauty product review' },
