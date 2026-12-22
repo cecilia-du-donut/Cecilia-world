@@ -34,8 +34,8 @@ export interface ResumeLanguageItem {
   level: string;
 }
 
-export const RESUME_PDF_PATH = '/assets/aistudio/Cecilia_Du_-_Resume_2026_990bb97b.pdf';
-export const RESUME_PDF_FILENAME = 'Cecilia_Du_Resume_2026.pdf';
+export const RESUME_PDF_PATH = '/Cecilia-Du-CV.pdf';
+export const RESUME_PDF_FILENAME = 'Cecilia-Du-CV.pdf';
 
 export const RESUME_HERO = {
   name: 'CECILIA DU',
